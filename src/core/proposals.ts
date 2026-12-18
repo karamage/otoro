@@ -254,11 +254,13 @@ export function generateProposals(facts: FactSet, locale: Locale = "ja"): { conc
     const evidence = [symEvidence(s)];
     if (s.doc && s.docLines) evidence.push({ ...symEvidence(s, "jsdoc", "jsdoc"), startLine: s.docLines[0], endLine: s.docLines[1] });
     for (const e of eps.filter((e) => e.kind === "http-serve" || e.kind === "event-subscribe")) evidence.push(...epEvidence(e, s, "entrypoint"));
+    const routeName = serve?.key && (s.kind === "handler" || /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|handler|default)$/.test(s.name)) ? serve.key : null;
+    const subName = !routeName && sub?.topic && s.kind === "handler" ? `on ${sub.topic}` : null;
     concepts.set(key, {
       key,
       kind: "concept",
       conceptKind: "UseCase",
-      name: s.name,
+      name: routeName ?? subName ?? s.name,
       definition: s.doc ?? "",
       aliases: s.kind === "handler" ? [] : [s.name],
       reason: t.usecaseReason(s.qualifiedName, why),

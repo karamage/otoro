@@ -248,6 +248,8 @@ export function analyzeImpact(ws: Workspace, startId: string, opts: { maxDepth?:
       if (key.startsWith("s:")) origins.push(node);
       continue;
     }
+    // A service is only a result when a manual dependency reached it.
+    if (key.startsWith("v:") && path[path.length - 1]?.via !== "dependsOn") continue;
     const firstCounted = path.find((s) => s.counted);
     hits.push({
       node,

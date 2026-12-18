@@ -7,7 +7,7 @@ import ts from "typescript";
 import { hash, normalizeCode } from "../util.ts";
 import type { SymbolKind } from "../model.ts";
 
-export const EXTRACTOR_VERSION = "ts-extract/3";
+export const EXTRACTOR_VERSION = "ts-extract/4";
 
 export interface ExtractOptions {
   routerReceivers: RegExp;
@@ -56,7 +56,8 @@ export interface ExtractedCall {
 
 export type ValueRef =
   | { kind: "literal"; value: string; folded: boolean }
-  | { kind: "template"; value: string; folded: boolean } // value uses "{}" for substitutions
+  // value uses "{}" for substitutions; holes[i] names the identifier behind the i-th "{}" when known
+  | { kind: "template"; value: string; folded: boolean; holes: (string | null)[] }
   | { kind: "dynamic"; text: string };
 
 export interface ExtractedHttpRequest {
@@ -128,6 +129,8 @@ export interface FileFacts {
   publishes: ExtractedPublish[];
   subscribes: ExtractedSubscribe[];
   guards: ExtractedGuard[];
+  /** Exported top-level string constants, so other files can fold `${BASE}/path`. */
+  constants: Record<string, string>;
   unsupported: { line: number; detail: string; reason: string }[];
 }
 
@@ -168,6 +171,7 @@ export function extractFile(fileName: string, content: string, options: ExtractO
     publishes: [],
     subscribes: [],
     guards: [],
+    constants: {},
     unsupported: [],
   };
 
@@ -189,10 +193,14 @@ export function extractFile(fileName: string, content: string, options: ExtractO
   const constants = new Map<string, string>();
   for (const stmt of sf.statements) {
     if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Const)) continue;
+    const exported = isExported(stmt);
     for (const decl of stmt.declarationList.declarations) {
       if (!ts.isIdentifier(decl.name) || !decl.initializer) continue;
       const v = evalString(decl.initializer);
-      if (v && v.kind === "literal") constants.set(decl.name.text, v.value);
+      if (v.kind === "literal") {
+        constants.set(decl.name.text, v.value);
+        if (exported) facts.constants[decl.name.text] = v.value;
+      }
     }
   }
 
@@ -202,37 +210,41 @@ export function extractFile(fileName: string, content: string, options: ExtractO
     }
     if (ts.isParenthesizedExpression(node)) return evalString(node.expression);
     if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) return evalString(node.expression);
-    if (ts.isIdentifier(node) && constants.has(node.text)) {
-      return { kind: "literal", value: constants.get(node.text)!, folded: true };
+    if (ts.isIdentifier(node)) {
+      if (constants.has(node.text)) return { kind: "literal", value: constants.get(node.text)!, folded: true };
+      return { kind: "template", value: "{}", folded: false, holes: [node.text] };
     }
     if (ts.isTemplateExpression(node)) {
       let value = node.head.text;
       let folded = false;
-      let hasHole = false;
+      const holes: (string | null)[] = [];
       for (const span of node.templateSpans) {
         const inner = evalString(span.expression);
         if (inner.kind === "literal") {
           value += inner.value;
           folded = true;
+        } else if (inner.kind === "template") {
+          value += inner.value;
+          holes.push(...inner.holes);
         } else {
           value += "{}";
-          hasHole = true;
+          holes.push(null);
         }
         value += span.literal.text;
       }
-      return hasHole ? { kind: "template", value, folded } : { kind: "literal", value, folded: true };
+      return holes.length ? { kind: "template", value, folded, holes } : { kind: "literal", value, folded: true };
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
       const l = evalString(node.left);
       const r = evalString(node.right);
-      if (l.kind !== "dynamic" && r.kind !== "dynamic") {
-        const value = l.value + r.value;
-        const isTemplate = l.kind === "template" || r.kind === "template";
-        return { kind: isTemplate ? "template" : "literal", value, folded: true };
-      }
-      if (l.kind !== "dynamic") return { kind: "template", value: l.value + "{}", folded: true };
+      if (l.kind === "dynamic" && r.kind === "dynamic") return { kind: "dynamic", text: collapse(node.getText(sf)).slice(0, 200) };
+      const part = (v: ValueRef) => (v.kind === "dynamic" ? { value: "{}", holes: [null] } : { value: v.value, holes: v.kind === "template" ? v.holes : [] });
+      const a = part(l);
+      const b = part(r);
+      const holes = [...a.holes, ...b.holes];
+      return holes.length ? { kind: "template", value: a.value + b.value, folded: true, holes } : { kind: "literal", value: a.value + b.value, folded: true };
     }
-    return { kind: "dynamic", text: normalizeCode(node.getText(sf)).slice(0, 200) };
+    return { kind: "dynamic", text: collapse(node.getText(sf)).slice(0, 200) };
   }
 
   function docOf(node: ts.Node): { text: string; lines: [number, number] } | null {
@@ -468,20 +480,20 @@ export function extractFile(fileName: string, content: string, options: ExtractO
 
     // assert(cond, msg) / invariant(cond, msg)
     if (ts.isIdentifier(callee) && (callee.text === "assert" || callee.text === "invariant") && call.arguments[0]) {
-      const cond = normalizeCode(call.arguments[0].getText(sf));
+      const cond = collapse(call.arguments[0].getText(sf));
       const msgArg = call.arguments[1];
       const msg = msgArg ? evalString(msgArg) : null;
       const rejectWhen = negate(cond);
       facts.guards.push({
         function: scope,
         rejectWhen,
-        throws: normalizeCode(call.getText(sf)),
+        throws: collapse(call.getText(sf)),
         message: msg && msg.kind !== "dynamic" ? msg.value : null,
         line,
         endLine: eLine,
         conditionLine: line,
         method: "assertion",
-        syntaxHash: hash("assert", rejectWhen),
+        syntaxHash: hash("assert", normalizeCode(rejectWhen)),
       });
     }
 
@@ -513,14 +525,14 @@ export function extractFile(fileName: string, content: string, options: ExtractO
       thrown = stmt.thenStatement.statements[0] as ts.ThrowStatement;
     }
     if (!thrown) return;
-    const rejectWhen = normalizeCode(stmt.expression.getText(sf));
+    const rejectWhen = collapse(stmt.expression.getText(sf));
     let message: string | null = null;
     const ex = thrown.expression;
     if (ex && (ts.isNewExpression(ex) || ts.isCallExpression(ex)) && ex.arguments?.[0]) {
       const v = evalString(ex.arguments[0]);
       if (v.kind !== "dynamic") message = v.value;
     }
-    const throwsText = ex ? normalizeCode(ex.getText(sf)) : "";
+    const throwsText = ex ? collapse(ex.getText(sf)) : "";
     facts.guards.push({
       function: scope,
       rejectWhen,
@@ -530,7 +542,7 @@ export function extractFile(fileName: string, content: string, options: ExtractO
       endLine: endLine(stmt),
       conditionLine: startLine(stmt.expression),
       method: "guard-clause",
-      syntaxHash: hash("guard", rejectWhen, throwsText),
+      syntaxHash: hash("guard", normalizeCode(rejectWhen), normalizeCode(throwsText)),
     });
   }
 
@@ -712,6 +724,10 @@ export function extractFile(fileName: string, content: string, options: ExtractO
 
   facts.symbols.sort((a, b) => a.startLine - b.startLine || a.qualifiedName.localeCompare(b.qualifiedName));
   return facts;
+}
+
+function collapse(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
 }
 
 export function joinPath(prefix: string, path: string): string {

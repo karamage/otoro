@@ -7,7 +7,7 @@ import type { Endpoint, EndpointKind, Occurrence, Service, SymbolFact } from "..
 import { hash, sortBy } from "../util.ts";
 import type { ExtractedSymbol, FileFacts, ValueRef } from "./extract.ts";
 
-export const LINKER_VERSION = "link/2";
+export const LINKER_VERSION = "link/3";
 
 export interface LinkedSymbol extends SymbolFact {
   syntaxHash: string;
@@ -174,6 +174,33 @@ export function link(input: LinkInput): LinkedRepo {
     return { symbol: sym, external: false, missing: sym ? null : `${imp.from}#${imp.imported}` };
   };
 
+  /** Fold `${BASE}/path` when BASE is an exported string constant of another file. */
+  const resolveValue = (path: string, v: ValueRef): ValueRef => {
+    if (v.kind !== "template") return v;
+    const facts = filesByPath.get(path)!;
+    const parts = v.value.split("{}");
+    if (parts.length - 1 !== v.holes.length) return v;
+    let value = parts[0];
+    const holes: (string | null)[] = [];
+    v.holes.forEach((name, i) => {
+      let folded: string | null = null;
+      const imp = name ? facts.imports.find((x) => x.local === name && x.imported !== "*") : undefined;
+      if (imp) {
+        const target = resolveModule(path, imp.from);
+        const tf = target ? filesByPath.get(target) : undefined;
+        const key = imp.imported === "default" ? name! : imp.imported;
+        if (tf?.constants && key in tf.constants) folded = tf.constants[key];
+      }
+      if (folded !== null) value += folded;
+      else {
+        value += "{}";
+        holes.push(name);
+      }
+      value += parts[i + 1];
+    });
+    return holes.length ? { kind: "template", value, folded: true, holes } : { kind: "literal", value, folded: true };
+  };
+
   const scopeSymbol = (path: string, qn: string): LinkedSymbol => {
     const t = symByFile.get(path)!;
     return t.get(qn) ?? t.get("<module>")!;
@@ -231,7 +258,9 @@ export function link(input: LinkInput): LinkedRepo {
     };
 
     // ── HTTP requests ──
-    for (const r of facts.httpRequests) {
+    for (const raw of facts.httpRequests) {
+      const r = { ...raw, url: resolveValue(path, raw.url) };
+      if (r.url.kind === "template" && r.url.value.startsWith("{}")) r.url = { kind: "dynamic", text: r.url.value };
       const from = scopeSymbol(path, r.from);
       const occ = { path, line: r.line, endLine: r.endLine, commit };
       const parsed = r.url.kind === "dynamic" ? null : parseUrl(r.url.value);
@@ -263,11 +292,12 @@ export function link(input: LinkInput): LinkedRepo {
     }
 
     // ── HTTP routes (router / NestJS) ──
-    for (const rt of facts.routes) {
+    for (const rawRt of facts.routes) {
+      const rt = { ...rawRt, path: resolveValue(path, rawRt.path) };
       const h = resolveHandler(rt.handler, rt.from);
       const occ = { path, line: rt.line, endLine: rt.endLine, commit };
-      const literal = rt.path.kind !== "dynamic";
-      const httpPath = rt.path.kind !== "dynamic" ? normalizeHttpPath(rt.path.value) : null;
+      const literal = rt.path.kind === "literal";
+      const httpPath = rt.path.kind === "literal" ? normalizeHttpPath(rt.path.value) : null;
       const key = httpPath ? `${rt.method} ${httpPath}` : null;
       let status: Endpoint["status"] = "no-match";
       let reason: string | null = null;
@@ -326,7 +356,8 @@ export function link(input: LinkInput): LinkedRepo {
     }
 
     // ── Events ──
-    for (const p of facts.publishes) {
+    for (const rawP of facts.publishes) {
+      const p = { ...rawP, topic: resolveValue(path, rawP.topic) };
       const from = scopeSymbol(path, p.from);
       const occ = { path, line: p.line, endLine: p.endLine, commit };
       const literal = p.topic.kind === "literal";
@@ -349,7 +380,8 @@ export function link(input: LinkInput): LinkedRepo {
       });
       if (!literal) out.unresolved.push({ repoId, path, line: p.line, kind: "event-publish", detail: topicText(p.topic), reason: "dynamic topic" });
     }
-    for (const s of facts.subscribes) {
+    for (const rawS of facts.subscribes) {
+      const s = { ...rawS, topic: resolveValue(path, rawS.topic) };
       const h = resolveHandler(s.handler, s.from);
       const occ = { path, line: s.line, endLine: s.endLine, commit };
       const literal = s.topic.kind === "literal";
