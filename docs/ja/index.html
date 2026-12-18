@@ -56,12 +56,12 @@
         "applicationCategory": "DeveloperApplication",
         "applicationSubCategory": "ドメインオントロジー IDE, 静的コード解析, MCP サーバー",
         "operatingSystem": "macOS, Linux, Windows",
-        "softwareVersion": "0.1.0",
-        "softwareRequirements": "Node.js >= 22.13, git",
-        "programmingLanguage": "TypeScript",
+        "softwareVersion": "0.2.0",
+        "softwareRequirements": "git",
+        "programmingLanguage": "Rust",
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://karamage.github.io/otoro/ja/",
-        "downloadUrl": "https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg",
+        "downloadUrl": "https://github.com/karamage/otoro/releases/download/v0.2.0/Otoro-0.2.0-arm64.dmg",
         "codeRepository": "https://github.com/karamage/otoro",
         "image": "https://karamage.github.io/otoro/images/og-ja.png",
         "screenshot": [
@@ -180,7 +180,7 @@
           チームが承認した定義は、何度再解析しても失われません。
         </p>
         <div class="hero-cta">
-          <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg">macOS版をダウンロード</a>
+          <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.2.0/Otoro-0.2.0-arm64.dmg">macOS版をダウンロード</a>
           <a class="btn" href="#quick-start">5サービスのデモを試す</a>
           <a class="btn" href="https://github.com/karamage/otoro">GitHubを見る</a>
           <a class="btn" href="#mcp">MCPでエージェント連携</a>
@@ -189,7 +189,7 @@
           <span><i class="meta-dot pink"></i>完全ローカル・読み取り専用Git解析</span>
           <span><i class="meta-dot green"></i>人の判断を再解析で上書きしない</span>
           <span><i class="meta-dot blue"></i>Claude Code / Cursor対応MCPサーバー</span>
-          <span><i class="meta-dot amber"></i>Node.js 22.13以上・標準SQLite</span>
+          <span><i class="meta-dot amber"></i>Rustのバイナリ1つ・6.7 MB</span>
         </div>
 
         <div class="shot-frame">
@@ -506,7 +506,7 @@
             </div>
             <div class="safety-item">
               <h3>テレメトリなし・ネイティブ依存なし</h3>
-              <p>解析中に外部へ接続せず、LLMのAPIキーも不要です。Node.js 22.13標準の<code>node:sqlite</code>だけで動作します。</p>
+              <p>解析中に外部へ接続せず、LLMのAPIキーも不要です。SQLiteとWeb IDEを埋め込んだRustのバイナリ1つで動き、ランタイムのインストールは不要です。</p>
             </div>
           </div>
         </div>
@@ -615,28 +615,28 @@
             <h2>macOS版 大トロ</h2>
             <p style="color:var(--shari-2); margin:0 0 18px;">
               メニューバー、ワークスペース切替、フォルダ選択ダイアログを備えたネイティブのデスクトップアプリです。
-              Node.jsのランタイムを同梱しているので、別途必要なのは<code>git</code>（Xcode Command Line Toolsに含まれます）だけです。
+              <code>otoro</code> CLIとMCPサーバーを兼ねるRustのバイナリ1つで動くので、別途必要なのは<code>git</code>（Xcode Command Line Toolsに含まれます）だけです。
             </p>
             <p style="color:var(--mute); font-size:14px; margin:0 0 22px;">
-              バージョン0.1.0 &middot; Apple Silicon（arm64） &middot; macOS 12以降 &middot; 68 MB
+              バージョン0.2.0 &middot; Apple Silicon（arm64） &middot; macOS 12以降 &middot; 6.7 MB
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg">.dmgをダウンロード</a>
-              <a class="btn" href="https://github.com/karamage/otoro/releases/tag/v0.1.0">リリースノート</a>
+              <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.2.0/Otoro-0.2.0-arm64.dmg">.dmgをダウンロード</a>
+              <a class="btn" href="https://github.com/karamage/otoro/releases/tag/v0.2.0">リリースノート</a>
             </div>
           </div>
           <div>
             <div class="code-wrap" style="margin:0">
               <div class="code-head">
                 <span>インストール</span>
-                <button class="copy-btn" type="button" data-copy="shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg">コピー</button>
+                <button class="copy-btn" type="button" data-copy="shasum -a 256 ~/Downloads/Otoro-0.2.0-arm64.dmg">コピー</button>
               </div>
               <pre><code># 1. .dmgを開き、Otoro.appを「アプリケーション」へドラッグ
 # 2. Otoroを起動（Developer ID署名・Apple公証済み）
 
 # 任意: ダウンロードしたファイルを検証
-shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg
-# 9cbeb3f9503ed7116a070d9d375bd05362b82845dcdcc51f8374a235d56b150d</code></pre>
+shasum -a 256 ~/Downloads/Otoro-0.2.0-arm64.dmg
+# b29bf8d9f8e8d51c753680204a5d094bc8be58f477a1836eb78b1407c0ebcc9f</code></pre>
             </div>
           </div>
         </div>
@@ -654,7 +654,7 @@ shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg
               定義を確定したあとイベントのトピック名を変えて「要再確認」になる流れを確認できます。
             </p>
             <p style="color:var(--mute); font-size:14px; margin:0 0 22px;">
-              Node.js 22.13以上と<code>git</code>が必要です。MITライセンス。
+              ソースからのビルドにはRustとNode.js（Web IDE用）、実行には<code>git</code>だけが必要です。MITライセンス。
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
               <a class="btn primary" href="https://github.com/karamage/otoro">GitHubで入手</a>
@@ -667,27 +667,27 @@ shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg
                 <span>デモを起動する</span>
                 <button class="copy-btn" type="button" data-copy="git clone https://github.com/karamage/otoro.git
 cd otoro
-npm install
-npm run build
-npm run demo">コピー</button>
+npm ci &amp;&amp; npm run build
+cargo install --path crates/otoro
+otoro demo">コピー</button>
               </div>
               <pre><code>git clone https://github.com/karamage/otoro.git
 cd otoro
-npm install
-npm run build
-npm run demo</code></pre>
+npm ci &amp;&amp; npm run build
+cargo install --path crates/otoro
+otoro demo</code></pre>
             </div>
 
             <div class="code-wrap" style="margin-bottom:0">
               <div class="code-head">
                 <span>自分のリポジトリで使う</span>
-                <button class="copy-btn" type="button" data-copy="npm install -g .
+                <button class="copy-btn" type="button" data-copy="ln -s /Applications/Otoro.app/Contents/MacOS/otoro /usr/local/bin/otoro
 otoro init
 otoro add ../storefront ../orders --host https://orders.internal --bus commerce
 otoro analyze
 otoro">コピー</button>
               </div>
-              <pre><code>npm install -g .
+              <pre><code>ln -s /Applications/Otoro.app/Contents/MacOS/otoro /usr/local/bin/otoro
 otoro init
 otoro add ../storefront ../orders --host https://orders.internal --bus commerce
 otoro analyze

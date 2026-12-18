@@ -7,7 +7,7 @@
 - Homepage (English): https://karamage.github.io/otoro/
 - Homepage (Japanese): https://karamage.github.io/otoro/ja/
 - GitHub Repository: https://github.com/karamage/otoro
-- macOS Desktop App (v0.1.0, Apple Silicon .dmg): https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg
+- macOS Desktop App (v0.2.0, Apple Silicon .dmg, 6.7 MB): https://github.com/karamage/otoro/releases/download/v0.2.0/Otoro-0.2.0-arm64.dmg
 - README (English): https://github.com/karamage/otoro/blob/main/README.md
 - README (Japanese): https://github.com/karamage/otoro/blob/main/README.ja.md
 
@@ -22,6 +22,6 @@
 ## Security & Runtime
 
 - 100% local execution, zero telemetry, no network calls during analysis, no LLM API keys required.
-- Requires Node.js >= 22.13 (uses built-in `node:sqlite`, no native dependencies) and `git`.
+- A single Rust binary (desktop app, CLI and MCP server) with embedded SQLite and Web IDE; requires only `git` at runtime.
 - Web IDE binds strictly to `127.0.0.1` with DNS rebinding protection, CSRF write headers, and strict CSP.
 - License: MIT
