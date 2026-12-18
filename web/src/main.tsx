@@ -1,5 +1,8 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource/ibm-plex-sans-jp/400.css";
+import "@fontsource/ibm-plex-sans-jp/600.css";
+import "@fontsource-variable/jetbrains-mono";
 import "@xyflow/react/dist/style.css";
 import "./styles.css";
 import { App } from "./App";

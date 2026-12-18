@@ -1,5 +1,6 @@
-/* 大トロ — a night counter in indigo. Business words are set in Mincho, code in mono,
-   chrome in Gothic. Colour encodes meaning: kind (neta) and review state, never decoration. */
+/* 大トロ — a night counter in indigo. IBM Plex Sans JP for the interface and business words
+   (set apart by weight and size), JetBrains Mono for code. Both ship with the app, so the IDE
+   looks the same offline. Colour encodes meaning: kind (neta) and review state, never decoration. */
 
 :root {
   --ai-0: #11161f;
@@ -31,9 +32,9 @@
   --k-unclassified: #8d96aa;
   --k-symbol: #c9c4bb;
 
-  --f-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
-  --f-word: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", "Yu Mincho", "YuMincho", "Source Han Serif JP", serif;
-  --f-code: "SF Mono", "JetBrains Mono", "Cascadia Code", "Menlo", "Consolas", monospace;
+  --f-ui: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --f-word: var(--f-ui);
+  --f-code: "JetBrains Mono Variable", "JetBrains Mono", "IBM Plex Sans JP", "SF Mono", "Menlo", "Consolas", monospace;
 
   --r-s: 4px;
   --r-m: 7px;
@@ -59,7 +60,7 @@ a { color: var(--sora); }
 ::-webkit-scrollbar-thumb { background: var(--ai-4); border-radius: 10px; border: 2px solid var(--ai-1); }
 ::-webkit-scrollbar-track { background: transparent; }
 
-.word { font-family: var(--f-word); letter-spacing: 0.02em; }
+.word { font-family: var(--f-word); }
 .code { font-family: var(--f-code); font-size: 12px; }
 .mute { color: var(--mute); }
 .small { font-size: 12px; }
@@ -80,7 +81,7 @@ a { color: var(--sora); }
 }
 .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand-mark { width: 24px; height: 24px; }
-.brand-name { font-family: var(--f-word); font-size: 17px; font-weight: 600; letter-spacing: 0.08em; }
+.brand-name { font-family: var(--f-word); font-size: 16px; font-weight: 600; letter-spacing: 0.04em; }
 .brand-ws { color: var(--mute); font-size: 12px; max-width: 220px; }
 .nav-buttons { display: flex; gap: 2px; }
 
@@ -275,7 +276,7 @@ table.grid tr.clickable:hover td, table.grid tr.clickable:focus-visible td { bac
 .insp-title { font-family: var(--f-word); font-size: 20px; font-weight: 600; margin: 6px 0 2px; line-height: 1.3; word-break: break-word; }
 .insp-section { margin-top: 16px; }
 .insp-section > h4 { margin: 0 0 6px; font-size: 12px; color: var(--mute); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.definition { font-family: var(--f-word); font-size: 14px; line-height: 1.85; color: var(--shari); }
+.definition { font-family: var(--f-ui); font-size: 14px; line-height: 1.75; color: var(--shari); }
 .reason { font-size: 12px; color: var(--mute); border-left: 2px solid var(--line); padding-left: 10px; }
 .alias { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; background: var(--ai-3); font-size: 12px; margin: 0 4px 4px 0; }
 .alias button { border: 0; background: none; color: var(--mute); cursor: pointer; padding: 0; display: flex; }
@@ -317,9 +318,9 @@ table.grid tr.clickable:hover td, table.grid tr.clickable:focus-visible td { bac
   width: 100%; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--ai-1); padding: 6px 9px; color: var(--shari);
 }
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--otoro); }
-.textarea { min-height: 84px; resize: vertical; line-height: 1.7; }
-.textarea.word, .input.word { font-family: var(--f-word); font-size: 15px; }
-.input.word { font-size: 18px; font-weight: 600; }
+.textarea { min-height: 84px; resize: vertical; line-height: 1.65; }
+.textarea.word, .input.word { font-family: var(--f-word); font-size: 14px; font-weight: 400; }
+.input.word { font-size: 17px; font-weight: 600; }
 .field-error { color: #ffb3ba; font-size: 12px; }
 
 /* ── Code viewer ───────────────────────────────────────────────────────── */
@@ -398,8 +399,8 @@ table.grid tr.clickable:hover td, table.grid tr.clickable:focus-visible td { bac
 
 /* ── Welcome ───────────────────────────────────────────────────────────── */
 .welcome { padding: 56px 48px; max-width: 760px; }
-.welcome h1 { font-family: var(--f-word); font-size: 34px; line-height: 1.35; margin: 18px 0 14px; font-weight: 600; letter-spacing: 0.02em; }
-.welcome p { font-size: 15px; color: var(--shari-2); line-height: 1.9; max-width: 62ch; }
+.welcome h1 { font-family: var(--f-word); font-size: 32px; line-height: 1.4; margin: 18px 0 14px; font-weight: 600; }
+.welcome p { font-size: 15px; color: var(--shari-2); line-height: 1.8; max-width: 62ch; }
 .welcome ol { padding-left: 20px; color: var(--shari-2); line-height: 2; }
 
 @media (max-width: 1100px) {
