@@ -1,5 +1,5 @@
-/// Inline HTML pages rendered in WKWebView before a workspace backend is active
-/// (launcher, loading state, and fatal startup error).
+//! Inline HTML pages rendered in WKWebView before a workspace backend is active
+//! (launcher, loading state, and fatal startup error).
 
 const BASE_CSS: &str = r#"
 :root { color-scheme: dark; }
@@ -52,10 +52,7 @@ const LOGO_SVG: &str = r##"<svg width="44" height="44" viewBox="0 0 128 128" fil
 </svg>"##;
 
 fn escape_html(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
 pub fn loading_html(message: &str) -> String {
@@ -81,10 +78,7 @@ pub fn launcher_html(recent: &[String]) -> String {
     } else {
         let mut items = String::new();
         for p in recent {
-            let name = std::path::Path::new(p)
-                .file_name()
-                .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or_else(|| p.clone());
+            let name = std::path::Path::new(p).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| p.clone());
             let json_path = serde_json::to_string(p).unwrap_or_else(|_| "\"\"".into());
             items.push_str(&format!(
                 r#"<button class="recent-item" onclick='window.__OTORO_DESKTOP__.openWorkspace("open", {json_path})'>

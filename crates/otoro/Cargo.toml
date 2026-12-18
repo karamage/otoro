@@ -1,0 +1,35 @@
+[package]
+name = "otoro"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "大トロ — an IDE for the domain knowledge hidden in your repositories"
+repository = "https://github.com/karamage/otoro"
+readme = "../../README.md"
+keywords = ["ddd", "ontology", "typescript", "mcp", "ide"]
+categories = ["development-tools", "command-line-utilities"]
+
+[[bin]]
+name = "otoro"
+path = "src/main.rs"
+
+[features]
+default = []
+# The native macOS window (tao + wry). Release builds of the .app enable it.
+desktop = ["dep:tao", "dep:wry", "dep:muda", "dep:rfd"]
+
+[dependencies]
+otoro-core = { path = "../otoro-core" }
+otoro-server = { path = "../otoro-server" }
+otoro-mcp = { path = "../otoro-mcp" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tao = { version = "0.30", optional = true }
+wry = { version = "0.47", optional = true }
+muda = { version = "0.15", optional = true }
+rfd = { version = "0.15", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

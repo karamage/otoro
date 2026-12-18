@@ -58,7 +58,9 @@ impl<'a> EvidenceWriter<'a> {
                 &[&d.repo_id, &d.commit, &d.path, &d.start_line, &d.end_line, &d.symbol, &d.syntax_hash, &d.method, &d.note, &now, &id],
             )?;
         } else {
-            let current = to_json(&json!({ "commit": d.commit, "path": d.path, "startLine": d.start_line, "endLine": d.end_line, "text": d.note, "syntaxHash": d.syntax_hash }));
+            let current = to_json(
+                &json!({ "commit": d.commit, "path": d.path, "startLine": d.start_line, "endLine": d.end_line, "text": d.note, "syntaxHash": d.syntax_hash }),
+            );
             if ex.s("state") == "stale" && ex.opt_s("current_json").as_deref() == Some(current.as_str()) {
                 return Ok(());
             }
@@ -103,7 +105,13 @@ pub fn reconcile(store: &Store, generated: &Generated, m: &MatchResult, active_r
     // ── Concepts. Contexts first so other candidates can point at them. ──
     let mut ordered: Vec<&ConceptProposal> = generated.concepts.iter().collect();
     ordered.sort_by(|a, b| {
-        ((b.concept_kind == "Context") as i32).cmp(&((a.concept_kind == "Context") as i32)).then_with(|| if a.key < b.key { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater })
+        ((b.concept_kind == "Context") as i32).cmp(&((a.concept_kind == "Context") as i32)).then_with(|| {
+            if a.key < b.key {
+                std::cmp::Ordering::Less
+            } else {
+                std::cmp::Ordering::Greater
+            }
+        })
     });
     let context_id_for = |key: Option<&str>| -> Result<Option<String>> {
         let Some(key) = key else { return Ok(None) };
@@ -228,7 +236,10 @@ pub fn reconcile(store: &Store, generated: &Generated, m: &MatchResult, active_r
         if target.s("status") == "rejected" {
             if row.s("input_hash") != p.input_hash {
                 store.run("UPDATE proposals SET input_hash = ?, previous_json = ? WHERE key = ?", &[&p.input_hash, &row.opt_s("payload_json"), &p.key])?;
-                store.run("UPDATE concepts SET status='candidate', draft_definition=?, revision=revision+1, updated_at=? WHERE id=?", &[&p.definition, &now, &target_id])?;
+                store.run(
+                    "UPDATE concepts SET status='candidate', draft_definition=?, revision=revision+1, updated_at=? WHERE id=?",
+                    &[&p.definition, &now, &target_id],
+                )?;
                 record_revision(
                     store,
                     Rev {
@@ -330,11 +341,15 @@ pub fn reconcile(store: &Store, generated: &Generated, m: &MatchResult, active_r
                 &[&p.key, &rel_id, &p.input_hash, &payload(p), &now],
             )?;
         } else {
-            store.run("UPDATE proposals SET target_id = ?, active = 1, payload_json = ?, updated_at = ? WHERE key = ?", &[&rel_id, &payload(p), &now, &p.key])?;
+            store
+                .run("UPDATE proposals SET target_id = ?, active = 1, payload_json = ?, updated_at = ? WHERE key = ?", &[&rel_id, &payload(p), &now, &p.key])?;
         }
         let status = rel.s("status");
         if status == "candidate" && (rel.s("from_id") != from_id || rel.s("to_id") != to_id) {
-            store.run("UPDATE relations SET from_id=?, from_kind=?, to_id=?, to_kind=?, updated_at=? WHERE id=?", &[&from_id, &from_kind, &to_id, &to_kind, &now, &rel_id])?;
+            store.run(
+                "UPDATE relations SET from_id=?, from_kind=?, to_id=?, to_kind=?, updated_at=? WHERE id=?",
+                &[&from_id, &from_kind, &to_id, &to_kind, &now, &rel_id],
+            )?;
         } else if rel.s("from_kind") != from_kind || rel.s("to_kind") != to_kind {
             store.run("UPDATE relations SET from_kind=?, to_kind=? WHERE id=?", &[&from_kind, &to_kind, &rel_id])?;
         }

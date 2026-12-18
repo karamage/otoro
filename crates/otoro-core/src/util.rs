@@ -129,16 +129,7 @@ pub fn fold_for_search(text: &str) -> String {
     let b = CAMEL2.replace_all(&a, "$1 $2");
     let c = SEPS.replace_all(&b, " ");
     let nfkc: String = c.nfkc().collect();
-    nfkc.to_lowercase()
-        .chars()
-        .map(|ch| {
-            if ('\u{30a1}'..='\u{30f6}').contains(&ch) {
-                char::from_u32(ch as u32 - 0x60).unwrap_or(ch)
-            } else {
-                ch
-            }
-        })
-        .collect()
+    nfkc.to_lowercase().chars().map(|ch| if ('\u{30a1}'..='\u{30f6}').contains(&ch) { char::from_u32(ch as u32 - 0x60).unwrap_or(ch) } else { ch }).collect()
 }
 
 /// `s.normalize("NFKC").toLowerCase()`
@@ -168,7 +159,11 @@ pub fn locale_cmp(a: &str, b: &str) -> Ordering {
     match key(a).cmp(&key(b)) {
         Ordering::Equal => {
             // Tertiary difference: lowercase sorts before uppercase.
-            let flip = |s: &str| s.chars().map(|c| if c.is_uppercase() { c.to_lowercase().next().unwrap_or(c) } else { c.to_uppercase().next().unwrap_or(c) }).collect::<String>();
+            let flip = |s: &str| {
+                s.chars()
+                    .map(|c| if c.is_uppercase() { c.to_lowercase().next().unwrap_or(c) } else { c.to_uppercase().next().unwrap_or(c) })
+                    .collect::<String>()
+            };
             flip(a).cmp(&flip(b))
         }
         o => o,
@@ -235,6 +230,15 @@ pub fn trim_dir(p: &str) -> String {
     s.trim_end_matches('/').to_string()
 }
 
+/// Serialize an f64 the way JSON.stringify prints a JS number (no ".0" on integers).
+pub fn ser_js_f64<S: serde::Serializer>(x: &f64, s: S) -> std::result::Result<S::Ok, S::Error> {
+    if x.fract() == 0.0 && x.abs() < 1e15 {
+        s.serialize_i64(*x as i64)
+    } else {
+        s.serialize_f64(*x)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -265,14 +269,5 @@ mod tests {
         assert_eq!(trim_dir("./src/"), "src");
         assert_eq!(trim_dir("/a/b/"), "a/b");
         assert_eq!(trim_dir(".env"), ".env");
-    }
-}
-
-/// Serialize an f64 the way JSON.stringify prints a JS number (no ".0" on integers).
-pub fn ser_js_f64<S: serde::Serializer>(x: &f64, s: S) -> std::result::Result<S::Ok, S::Error> {
-    if x.fract() == 0.0 && x.abs() < 1e15 {
-        s.serialize_i64(*x as i64)
-    } else {
-        s.serialize_f64(*x)
     }
 }

@@ -84,10 +84,19 @@ pub struct ExtractedCall {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum ValueRef {
-    Literal { value: String, folded: bool },
+    Literal {
+        value: String,
+        folded: bool,
+    },
     /// `value` uses "{}" for substitutions; `holes[i]` names the identifier behind the i-th "{}" when known.
-    Template { value: String, folded: bool, holes: Vec<Option<String>> },
-    Dynamic { text: String },
+    Template {
+        value: String,
+        folded: bool,
+        holes: Vec<Option<String>>,
+    },
+    Dynamic {
+        text: String,
+    },
 }
 
 impl ValueRef {
@@ -271,7 +280,7 @@ pub fn extract_file_with(file_name: &str, content: &str, options: &ExtractOption
     };
 
     for d in ret.diagnostics.iter() {
-        let start = d.labels.first().map(|l| l.offset() as u32).unwrap_or(0);
+        let start = d.labels.first().map(|l| l.offset()).unwrap_or(0);
         let (line, column) = lines.line_col(content, start);
         x.facts.parse_errors.push(ParseError { line, column, message: d.message.to_string() });
     }
@@ -778,7 +787,16 @@ impl<'s> Extractor<'s> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn declare_function<'a>(&mut self, name: &str, qn: &str, f: FnRef<'_, 'a>, holder: Span, holder_decorators: &[oxc_ast::ast::Decorator], exported: bool, kind: &str) {
+    fn declare_function<'a>(
+        &mut self,
+        name: &str,
+        qn: &str,
+        f: FnRef<'_, 'a>,
+        holder: Span,
+        holder_decorators: &[oxc_ast::ast::Decorator],
+        exported: bool,
+        kind: &str,
+    ) {
         let existing = self.facts.symbols.iter().position(|s| s.qualified_name == qn && s.kind == kind);
         if let Some(i) = existing {
             // Overloads: one symbol spanning all declarations; signature from the implementation.
@@ -873,7 +891,7 @@ impl<'s> Extractor<'s> {
                 ClassElement::MethodDefinition(m) if matches!(m.kind, MethodDefinitionKind::Method | MethodDefinitionKind::Get) => {
                     let PropertyKey::StaticIdentifier(key) = &m.key else { continue };
                     let qn = format!("{name}.{}", key.name);
-                    let saved = std::mem::replace(&mut self.cls, Some(name.clone()));
+                    let saved = self.cls.replace(name.clone());
                     self.declare_function(&key.name.clone(), &qn, FnRef::Func(&m.value), m.span, &m.decorators, exported, "method");
                     self.cls = saved;
                 }
@@ -885,7 +903,7 @@ impl<'s> Extractor<'s> {
                         _ => continue,
                     };
                     let qn = format!("{name}.{}", key.name);
-                    let saved = std::mem::replace(&mut self.cls, Some(name.clone()));
+                    let saved = self.cls.replace(name.clone());
                     self.declare_function(&key.name.clone(), &qn, func, p.span, &p.decorators, exported, "method");
                     self.cls = saved;
                 }
@@ -1057,7 +1075,14 @@ impl<'s> Extractor<'s> {
                 // axios.get(url) / http.post(url)
                 if self.options.http_client_objects.is_match(&recv) && is_http && method != "all" && !args.is_empty() {
                     let url = self.eval_argument(&args[0]);
-                    self.facts.http_requests.push(ExtractedHttpRequest { from: scope, client: recv, method: Some(method.to_uppercase()), url, line, end_line: e_line });
+                    self.facts.http_requests.push(ExtractedHttpRequest {
+                        from: scope,
+                        client: recv,
+                        method: Some(method.to_uppercase()),
+                        url,
+                        line,
+                        end_line: e_line,
+                    });
                     return true;
                 }
                 // router.post("/path", ...handlers)
@@ -1231,7 +1256,11 @@ impl<'a, 's> Visit<'a> for Extractor<'s> {
             Statement::ExportFromDeclaration(e) => {
                 let from = js(e.source.value);
                 for s in e.specifiers.iter() {
-                    self.facts.exports_from.push(ExportFrom { name: Self::module_export_name(&s.exported), imported: Self::module_export_name(&s.local), from: from.clone() });
+                    self.facts.exports_from.push(ExportFrom {
+                        name: Self::module_export_name(&s.exported),
+                        imported: Self::module_export_name(&s.local),
+                        from: from.clone(),
+                    });
                 }
             }
             Statement::ExportDeclaration(e) => {

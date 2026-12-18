@@ -16,9 +16,11 @@ static SECRET: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DEPENDENCY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|/)(node_modules|bower_components|vendor|jspm_packages|\.pnpm-store|\.yarn)/").unwrap());
 static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(^|/)(dist|build|out|coverage|\.next|\.nuxt|\.turbo|\.cache|\.output|generated|__generated__|\.git)/|\.min\.[a-z]+$|\.generated\.[a-z]+$").unwrap()
+    Regex::new(r"(^|/)(dist|build|out|coverage|\.next|\.nuxt|\.turbo|\.cache|\.output|generated|__generated__|\.git)/|\.min\.[a-z]+$|\.generated\.[a-z]+$")
+        .unwrap()
 });
-static TEST: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|/)(__tests__|__mocks__|__fixtures__|e2e)/|\.(test|spec|stories|bench)\.(ts|tsx|mts|cts)$").unwrap());
+static TEST: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(^|/)(__tests__|__mocks__|__fixtures__|e2e)/|\.(test|spec|stories|bench)\.(ts|tsx|mts|cts)$").unwrap());
 static DECLARATION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\.d\.[mc]?ts$").unwrap());
 
 #[derive(Debug, Clone)]

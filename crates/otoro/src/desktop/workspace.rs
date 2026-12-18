@@ -10,9 +10,7 @@ pub struct DesktopConfig {
 }
 
 pub fn home_dir() -> PathBuf {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("."))
+    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
 }
 
 pub fn default_demo_dir() -> PathBuf {
@@ -22,11 +20,7 @@ pub fn default_demo_dir() -> PathBuf {
 pub fn config_path() -> PathBuf {
     #[cfg(target_os = "macos")]
     {
-        home_dir()
-            .join("Library")
-            .join("Application Support")
-            .join("Otoro")
-            .join("config.json")
+        home_dir().join("Library").join("Application Support").join("Otoro").join("config.json")
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -37,10 +31,7 @@ pub fn config_path() -> PathBuf {
 impl DesktopConfig {
     pub fn load() -> Self {
         let path = config_path();
-        fs::read_to_string(path)
-            .ok()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default()
+        fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
     }
 
     pub fn save(&self) {
@@ -63,11 +54,7 @@ impl DesktopConfig {
     }
 
     pub fn valid_recent(&self) -> Vec<String> {
-        self.recent_workspaces
-            .iter()
-            .filter(|p| has_workspace_db(Path::new(p)))
-            .cloned()
-            .collect()
+        self.recent_workspaces.iter().filter(|p| has_workspace_db(Path::new(p))).cloned().collect()
     }
 }
 

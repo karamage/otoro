@@ -4,11 +4,11 @@
 
 use crate::model::SCHEMA_VERSION;
 use crate::util::{OtoroError, Result};
+use indexmap::IndexMap;
 use rusqlite::types::{Value as SqlValue, ValueRef};
 use rusqlite::{Connection, ToSql};
 use serde_json::Value;
 use std::cell::Cell;
-use indexmap::IndexMap;
 
 const MIGRATION_V1: &str = r#"
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -336,10 +336,7 @@ impl Row {
         serde_json::from_str(&s).ok()
     }
     pub fn json_or<T: serde::de::DeserializeOwned>(&self, col: &str, fallback: T) -> T {
-        self.opt_s(col)
-            .filter(|s| !s.is_empty())
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or(fallback)
+        self.opt_s(col).filter(|s| !s.is_empty()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(fallback)
     }
 }
 
@@ -370,13 +367,9 @@ impl Store {
                 format!("This workspace uses schema v{current}; this Otoro supports up to v{SCHEMA_VERSION}. Please upgrade Otoro."),
             ));
         }
-        for v in current as usize..MIGRATIONS.len() {
+        for (v, migration) in MIGRATIONS.iter().enumerate().skip(current as usize) {
             self.tx(|| {
-                let sql = if v == 0 {
-                    MIGRATIONS[0].replace("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);", "")
-                } else {
-                    MIGRATIONS[v].to_string()
-                };
+                let sql = if v == 0 { migration.replace("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);", "") } else { migration.to_string() };
                 self.conn.execute_batch(&sql)?;
                 self.run(
                     "INSERT INTO meta(key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",

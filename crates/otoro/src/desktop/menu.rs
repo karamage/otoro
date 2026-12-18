@@ -41,30 +41,11 @@ impl AppMenu {
         }
 
         // File menu
-        let open_ws_item = MenuItem::new(
-            "Open Workspace…",
-            true,
-            Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyO)),
-        );
-        let new_ws_item = MenuItem::new(
-            "New Workspace…",
-            true,
-            Some(Accelerator::new(
-                Some(Modifiers::SUPER | Modifiers::SHIFT),
-                Code::KeyN,
-            )),
-        );
+        let open_ws_item = MenuItem::new("Open Workspace…", true, Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyO)));
+        let new_ws_item = MenuItem::new("New Workspace…", true, Some(Accelerator::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Code::KeyN)));
         let open_demo_item = MenuItem::new("Open Demo Workspace", true, None);
-        let add_repo_item = MenuItem::new(
-            "Add Repository…",
-            true,
-            Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyN)),
-        );
-        let export_item = MenuItem::new(
-            "Export Ontology JSON…",
-            true,
-            Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyE)),
-        );
+        let add_repo_item = MenuItem::new("Add Repository…", true, Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyN)));
+        let export_item = MenuItem::new("Export Ontology JSON…", true, Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyE)));
         let backup_item = MenuItem::new("Save SQLite Backup…", true, None);
 
         let file_menu = Submenu::new("File", true);
@@ -96,35 +77,13 @@ impl AppMenu {
         let _ = menu.append(&edit_menu);
 
         // View menu
-        let palette_item = MenuItem::new(
-            "Command Palette",
-            true,
-            Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyP)),
-        );
-        let analyze_item = MenuItem::new(
-            "Analyze All Repositories",
-            true,
-            Some(Accelerator::new(
-                Some(Modifiers::SUPER | Modifiers::SHIFT),
-                Code::KeyA,
-            )),
-        );
+        let palette_item = MenuItem::new("Command Palette", true, Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyP)));
+        let analyze_item = MenuItem::new("Analyze All Repositories", true, Some(Accelerator::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Code::KeyA)));
         let split_item = MenuItem::new("Toggle Split View", true, None);
         let inspector_item = MenuItem::new("Toggle Inspector", true, None);
         let panel_item = MenuItem::new("Toggle Activity Panel", true, None);
-        let reload_item = MenuItem::new(
-            "Reload",
-            true,
-            Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyR)),
-        );
-        let devtools_item = MenuItem::new(
-            "Toggle Developer Tools",
-            true,
-            Some(Accelerator::new(
-                Some(Modifiers::SUPER | Modifiers::ALT),
-                Code::KeyI,
-            )),
-        );
+        let reload_item = MenuItem::new("Reload", true, Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyR)));
+        let devtools_item = MenuItem::new("Toggle Developer Tools", true, Some(Accelerator::new(Some(Modifiers::SUPER | Modifiers::ALT), Code::KeyI)));
 
         let view_menu = Submenu::new("View", true);
         let _ = view_menu.append_items(&[
@@ -144,10 +103,7 @@ impl AppMenu {
 
         // Window menu
         let window_menu = Submenu::new("Window", true);
-        let _ = window_menu.append_items(&[
-            &PredefinedMenuItem::minimize(None),
-            &PredefinedMenuItem::maximize(None),
-        ]);
+        let _ = window_menu.append_items(&[&PredefinedMenuItem::minimize(None), &PredefinedMenuItem::maximize(None)]);
         let _ = menu.append(&window_menu);
 
         Self {

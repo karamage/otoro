@@ -60,7 +60,20 @@ pub struct SearchOptions {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn hit(type_: &str, id: &str, title: &str, subtitle: &str, kind: &str, status: Option<String>, context: Option<String>, repo_id: Option<String>, repo_name: Option<String>, path: Option<String>, line: Option<i64>, commit: Option<String>) -> SearchHit {
+fn hit(
+    type_: &str,
+    id: &str,
+    title: &str,
+    subtitle: &str,
+    kind: &str,
+    status: Option<String>,
+    context: Option<String>,
+    repo_id: Option<String>,
+    repo_name: Option<String>,
+    path: Option<String>,
+    line: Option<i64>,
+    commit: Option<String>,
+) -> SearchHit {
     SearchHit {
         type_: type_.into(),
         id: id.into(),
@@ -96,7 +109,8 @@ impl SearchIndex {
             if !c.definition.is_empty() {
                 terms.push(term(&c.definition, 0.4));
             }
-            entries.push(Entry { hit: hit("concept", &c.id, &c.name, &c.definition, &c.kind, Some(c.status.clone()), ctx, None, None, None, None, None), terms });
+            entries
+                .push(Entry { hit: hit("concept", &c.id, &c.name, &c.definition, &c.kind, Some(c.status.clone()), ctx, None, None, None, None, None), terms });
         }
         let facts = ws.load_facts()?;
         for s in facts.symbols.iter() {
@@ -175,12 +189,38 @@ impl SearchIndex {
         }
         for r in repos.iter() {
             entries.push(Entry {
-                hit: hit("repo", &r.id, &r.name, &r.path, "Repository", Some(r.status.clone()), None, Some(r.id.clone()), Some(r.name.clone()), None, None, r.published_commit.clone()),
+                hit: hit(
+                    "repo",
+                    &r.id,
+                    &r.name,
+                    &r.path,
+                    "Repository",
+                    Some(r.status.clone()),
+                    None,
+                    Some(r.id.clone()),
+                    Some(r.name.clone()),
+                    None,
+                    None,
+                    r.published_commit.clone(),
+                ),
                 terms: vec![term(&r.name, 0.9)],
             });
             for (path, _) in ws.files(&r.id)? {
                 entries.push(Entry {
-                    hit: hit("file", &format!("{}:{path}", r.id), &path, &r.name, "File", None, None, Some(r.id.clone()), Some(r.name.clone()), Some(path.clone()), Some(1), r.published_commit.clone()),
+                    hit: hit(
+                        "file",
+                        &format!("{}:{path}", r.id),
+                        &path,
+                        &r.name,
+                        "File",
+                        None,
+                        None,
+                        Some(r.id.clone()),
+                        Some(r.name.clone()),
+                        Some(path.clone()),
+                        Some(1),
+                        r.published_commit.clone(),
+                    ),
                     terms: vec![term(&path, 0.5)],
                 });
             }

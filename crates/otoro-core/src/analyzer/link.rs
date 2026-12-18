@@ -100,10 +100,9 @@ pub fn service_for<'a>(services: &'a [Service], path: &str) -> Option<&'a Servic
     let mut best: Option<&Service> = None;
     for s in services {
         let root = trim_dir(&s.root_dir);
-        if root.is_empty() || path == root || path.starts_with(&format!("{root}/")) {
-            if best.map(|b| root.len() > trim_dir(&b.root_dir).len()).unwrap_or(true) {
-                best = Some(s);
-            }
+        if (root.is_empty() || path == root || path.starts_with(&format!("{root}/"))) && best.map(|b| root.len() > trim_dir(&b.root_dir).len()).unwrap_or(true)
+        {
+            best = Some(s);
         }
     }
     best
@@ -231,7 +230,8 @@ impl<'a> Linker<'a> {
         };
         let joined = normalize_join(dir, spec);
         let base = JS_EXT.replace(&joined, "").into_owned();
-        let candidates = [joined.clone(), format!("{base}.ts"), format!("{base}.tsx"), format!("{base}.mts"), format!("{base}/index.ts"), format!("{base}/index.tsx")];
+        let candidates =
+            [joined.clone(), format!("{base}.ts"), format!("{base}.tsx"), format!("{base}.mts"), format!("{base}/index.ts"), format!("{base}/index.tsx")];
         candidates.into_iter().find(|c| self.files_by_path.contains_key(c.as_str()))
     }
 
@@ -273,11 +273,7 @@ impl<'a> Linker<'a> {
         let Some(target) = self.resolve_module(path, &imp.from) else {
             return Resolved { symbol: None, missing: if imp.from.starts_with('.') { Some(imp.from.clone()) } else { None } };
         };
-        let sym = if imp.imported == "*" {
-            None
-        } else {
-            self.resolve_export(&target, if imp.imported == "default" { name } else { &imp.imported }, 0)
-        };
+        let sym = if imp.imported == "*" { None } else { self.resolve_export(&target, if imp.imported == "default" { name } else { &imp.imported }, 0) };
         Resolved { symbol: sym, missing: if sym.is_some() { None } else { Some(format!("{}#{}", imp.from, imp.imported)) } }
     }
 
@@ -468,7 +464,12 @@ pub fn link(input: LinkInput) -> LinkedRepo {
             }
             if let Some(t) = target {
                 if lk.symbols[t].id != lk.symbols[from].id {
-                    out.calls.push(CallEdge { from_symbol_id: lk.symbols[from].id.clone(), to_symbol_id: lk.symbols[t].id.clone(), path: path.into(), line: c.line });
+                    out.calls.push(CallEdge {
+                        from_symbol_id: lk.symbols[from].id.clone(),
+                        to_symbol_id: lk.symbols[t].id.clone(),
+                        path: path.into(),
+                        line: c.line,
+                    });
                 }
             }
         }
@@ -524,7 +525,14 @@ pub fn link(input: LinkInput) -> LinkedRepo {
                 },
             );
             if status == "unresolved" {
-                out.unresolved.push(UnresolvedRef { repo_id: repo_id.into(), path: path.into(), line: raw.line, kind: "http-request".into(), detail: url_text, reason: reason.unwrap_or_default() });
+                out.unresolved.push(UnresolvedRef {
+                    repo_id: repo_id.into(),
+                    path: path.into(),
+                    line: raw.line,
+                    kind: "http-request".into(),
+                    detail: url_text,
+                    reason: reason.unwrap_or_default(),
+                });
             }
         }
 
@@ -598,7 +606,9 @@ pub fn link(input: LinkInput) -> LinkedRepo {
                 if !is_app_verb && !is_pages_handler {
                     continue;
                 }
-                if pages_match.is_some() && out.endpoints.iter().any(|e| e.kind == "http-serve" && e.occurrences.first().map(|o| o.path == path).unwrap_or(false)) {
+                if pages_match.is_some()
+                    && out.endpoints.iter().any(|e| e.kind == "http-serve" && e.occurrences.first().map(|o| o.path == path).unwrap_or(false))
+                {
                     continue;
                 }
                 let method = if is_app_verb { s.name.clone() } else { "ALL".into() };
@@ -660,7 +670,14 @@ pub fn link(input: LinkInput) -> LinkedRepo {
                 },
             );
             if !literal {
-                out.unresolved.push(UnresolvedRef { repo_id: repo_id.into(), path: path.into(), line: raw.line, kind: "event-publish".into(), detail: t, reason: "dynamic topic".into() });
+                out.unresolved.push(UnresolvedRef {
+                    repo_id: repo_id.into(),
+                    path: path.into(),
+                    line: raw.line,
+                    kind: "event-publish".into(),
+                    detail: t,
+                    reason: "dynamic topic".into(),
+                });
             }
         }
         for raw in facts.subscribes.iter() {
@@ -701,7 +718,14 @@ pub fn link(input: LinkInput) -> LinkedRepo {
                 },
             );
             if status == "unresolved" {
-                out.unresolved.push(UnresolvedRef { repo_id: repo_id.into(), path: path.into(), line: raw.line, kind: "event-subscribe".into(), detail: t, reason: reason.unwrap_or_default() });
+                out.unresolved.push(UnresolvedRef {
+                    repo_id: repo_id.into(),
+                    path: path.into(),
+                    line: raw.line,
+                    kind: "event-subscribe".into(),
+                    detail: t,
+                    reason: reason.unwrap_or_default(),
+                });
             }
         }
 
@@ -730,7 +754,14 @@ pub fn link(input: LinkInput) -> LinkedRepo {
         }
 
         for u in facts.unsupported.iter() {
-            out.unresolved.push(UnresolvedRef { repo_id: repo_id.into(), path: path.into(), line: u.line, kind: "syntax".into(), detail: u.detail.clone(), reason: u.reason.clone() });
+            out.unresolved.push(UnresolvedRef {
+                repo_id: repo_id.into(),
+                path: path.into(),
+                line: u.line,
+                kind: "syntax".into(),
+                detail: u.detail.clone(),
+                reason: u.reason.clone(),
+            });
         }
     }
 
@@ -744,7 +775,10 @@ pub fn link(input: LinkInput) -> LinkedRepo {
     out.symbols = lk.symbols;
     out.symbols.sort_by(|a, b| js_cmp(&a.path, &b.path).then(a.start_line.cmp(&b.start_line)).then_with(|| js_cmp(&a.qualified_name, &b.qualified_name)));
     out.calls.sort_by(|a, b| {
-        js_cmp(&a.from_symbol_id, &b.from_symbol_id).then_with(|| js_cmp(&a.to_symbol_id, &b.to_symbol_id)).then_with(|| js_cmp(&a.path, &b.path)).then(a.line.cmp(&b.line))
+        js_cmp(&a.from_symbol_id, &b.from_symbol_id)
+            .then_with(|| js_cmp(&a.to_symbol_id, &b.to_symbol_id))
+            .then_with(|| js_cmp(&a.path, &b.path))
+            .then(a.line.cmp(&b.line))
     });
     for e in out.endpoints.iter_mut() {
         e.occurrences.sort_by(|a, b| js_cmp(&a.path, &b.path).then(a.line.cmp(&b.line)));

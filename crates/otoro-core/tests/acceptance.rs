@@ -108,14 +108,29 @@ fn accept_spec_scenario(ws: &Workspace, ids: &HashMap<String, String>) -> Accept
         .concept;
     let rule = ws.all_concepts().unwrap().into_iter().find(|c| c.kind == "BusinessRule").unwrap();
     let rule = ws
-        .accept_concept(&rule.id, &ConceptPatch { name: Some("支払条件".into()), definition: Some("注文確定には支払済みであることが必要".into()), context_id: Some(Some(orders_ctx.id.clone())), ..Default::default() }, None)
+        .accept_concept(
+            &rule.id,
+            &ConceptPatch {
+                name: Some("支払条件".into()),
+                definition: Some("注文確定には支払済みであることが必要".into()),
+                context_id: Some(Some(orders_ctx.id.clone())),
+                ..Default::default()
+            },
+            None,
+        )
         .unwrap()
         .concept;
     let guards = ws.relations(None, Some("guards"), None, false).unwrap().into_iter().find(|r| r.from_id == rule.id).unwrap();
     ws.accept_relation(&guards.id, false, None, None).unwrap();
     let accept_uc = |name: &str, new: &str, alias: &str, ctx: &Concept| -> Concept {
         let c = concept_by_name(ws, name, "UseCase");
-        ws.accept_concept(&c.id, &ConceptPatch { name: Some(new.into()), aliases: Some(vec![alias.into()]), context_id: Some(Some(ctx.id.clone())), ..Default::default() }, None).unwrap().concept
+        ws.accept_concept(
+            &c.id,
+            &ConceptPatch { name: Some(new.into()), aliases: Some(vec![alias.into()]), context_id: Some(Some(ctx.id.clone())), ..Default::default() },
+            None,
+        )
+        .unwrap()
+        .concept
     };
     let checkout = accept_uc("checkout", "購入手続き", "checkout", &store_ctx);
     let reserve = accept_uc("reserveStock", "在庫引当", "reserveStock", &wh_ctx);
@@ -191,7 +206,8 @@ fn ac02_one_repository_first_then_the_rest() {
     assert!(ws.connections(None, false, false, None).unwrap().is_empty());
 
     let sf = ws.add_repo(&AddRepoOptions { path: s.paths["storefront"].to_string_lossy().into(), ..Default::default() }).unwrap().repo;
-    let wh = ws.add_repo(&AddRepoOptions { path: s.paths["warehouse"].to_string_lossy().into(), bus: Some("commerce".into()), ..Default::default() }).unwrap().repo;
+    let wh =
+        ws.add_repo(&AddRepoOptions { path: s.paths["warehouse"].to_string_lossy().into(), bus: Some("commerce".into()), ..Default::default() }).unwrap().repo;
     analyze(ws, &[&sf.id, &wh.id], false);
     let conns = ws.connections(None, false, false, None).unwrap();
     assert_eq!(conns.iter().filter(|c| c.kind == "http").count(), 1);
@@ -238,7 +254,10 @@ fn ac04_definitions_survive_a_restart_and_link_both_ways() {
     assert_eq!((ev.repo_id.as_str(), ev.path.as_str(), ev.start_line), (s.ids["orders"].as_str(), "index.ts", 5));
     let notes = code_annotations(&reopened, &s.ids["orders"], "index.ts").unwrap();
     let hit = notes["annotations"].as_array().unwrap().iter().any(|a| {
-        a["evidence"]["startLine"].as_i64().unwrap() <= 5 && a["evidence"]["endLine"].as_i64().unwrap() >= 5 && a["owner"]["id"] == rule.id.as_str() && a["owner"]["label"] == "支払条件"
+        a["evidence"]["startLine"].as_i64().unwrap() <= 5
+            && a["evidence"]["endLine"].as_i64().unwrap() >= 5
+            && a["owner"]["id"] == rule.id.as_str()
+            && a["owner"]["label"] == "支払条件"
     });
     assert!(hit);
     assert_eq!(reopened.get_concept(&rule.id).unwrap().definition, "注文確定には支払済みであることが必要");
@@ -248,13 +267,20 @@ fn ac04_definitions_survive_a_restart_and_link_both_ways() {
 fn ac05_homonyms_and_type_constraints() {
     let s = setup(&NAMES, true);
     let ws = &s.ws;
-    commit_files(&s.paths["warehouse"], &[("order.ts", Some("export class Order {\n  constructor(public id: string, public destination: string) {}\n}\n"))], "logistics order").unwrap();
+    commit_files(
+        &s.paths["warehouse"],
+        &[("order.ts", Some("export class Order {\n  constructor(public id: string, public destination: string) {}\n}\n"))],
+        "logistics order",
+    )
+    .unwrap();
     analyze(ws, &[&s.ids["warehouse"]], false);
     let orders: Vec<Concept> = ws.all_concepts().unwrap().into_iter().filter(|c| c.name == "Order").collect();
     assert_eq!(orders.len(), 2);
     let logistics = orders.iter().find(|o| o.kind == "Entity").expect("an Entity Order");
     let usecase = concept_by_name(ws, "confirmOrder", "UseCase");
-    let err = ws.create_relation(&RelationInput { from_id: logistics.id.clone(), type_: "guards".into(), to_id: usecase.id.clone(), ..Default::default() }).unwrap_err();
+    let err = ws
+        .create_relation(&RelationInput { from_id: logistics.id.clone(), type_: "guards".into(), to_id: usecase.id.clone(), ..Default::default() })
+        .unwrap_err();
     assert_eq!(err.code, "type-constraint");
     assert!(err.message.contains("guards は BusinessRule → UseCase"), "{}", err.message);
     assert_eq!(ws.relations(None, Some("guards"), None, false).unwrap().iter().filter(|r| r.from_id == logistics.id).count(), 0);
@@ -266,16 +292,23 @@ fn ac06_ambiguity_and_fan_out() {
     let ws = &s.ws;
     let replica = s.root.join("repos/orders-replica");
     commit_files(&replica, &[("index.ts", Some(spec_file("orders")))], "replica").unwrap();
-    ws.add_repo(&AddRepoOptions { path: replica.to_string_lossy().into(), hosts: Some(vec!["https://orders.example.test".into()]), ..Default::default() }).unwrap();
+    ws.add_repo(&AddRepoOptions { path: replica.to_string_lossy().into(), hosts: Some(vec!["https://orders.example.test".into()]), ..Default::default() })
+        .unwrap();
     let notifications = s.root.join("repos/notifications");
-    commit_files(&notifications, &[("index.ts", Some("export function notifyCustomer(e: unknown) {}\nbus.subscribe(\"orders.confirmed.v1\", notifyCustomer);\n"))], "notifications").unwrap();
+    commit_files(
+        &notifications,
+        &[("index.ts", Some("export function notifyCustomer(e: unknown) {}\nbus.subscribe(\"orders.confirmed.v1\", notifyCustomer);\n"))],
+        "notifications",
+    )
+    .unwrap();
     let notif = ws.add_repo(&AddRepoOptions { path: notifications.to_string_lossy().into(), bus: Some("commerce".into()), ..Default::default() }).unwrap().repo;
     ws.analyze(&[], false, &mut |_| {}).unwrap();
 
     assert_eq!(ws.connections(None, false, false, None).unwrap().iter().filter(|c| c.kind == "http").count(), 0);
     let req = ws.endpoints(None, None).unwrap().into_iter().find(|e| e.kind == "http-request").unwrap();
     assert_eq!(req.status, "ambiguous");
-    let events: Vec<_> = ws.connections(None, false, false, None).unwrap().into_iter().filter(|c| c.kind == "event" && c.from_symbol == "confirmOrder").collect();
+    let events: Vec<_> =
+        ws.connections(None, false, false, None).unwrap().into_iter().filter(|c| c.kind == "event" && c.from_symbol == "confirmOrder").collect();
     let subs: HashSet<String> = events.iter().map(|e| e.to_symbol.clone()).collect();
     assert_eq!(subs, HashSet::from(["reserveStock".to_string(), "notifyCustomer".to_string()]));
     let orders_id = ws.find_repo("orders").unwrap().id;
@@ -312,7 +345,8 @@ fn ac07_impact_of_order_confirmation() {
     // A manual dependency cycle must not loop forever.
     let svc = |n: &str| ws.list_services(Some(&s.ids[n])).unwrap().remove(0).id;
     let dep = |a: &str, b: &str, reason: &str| {
-        ws.create_relation(&RelationInput { from_id: svc(a), type_: "dependsOn".into(), to_id: svc(b), reason: Some(reason.into()), ..Default::default() }).unwrap();
+        ws.create_relation(&RelationInput { from_id: svc(a), type_: "dependsOn".into(), to_id: svc(b), reason: Some(reason.into()), ..Default::default() })
+            .unwrap();
     };
     dep("orders", "warehouse", "在庫照会");
     dep("warehouse", "orders", "注文照会");
@@ -368,7 +402,12 @@ fn ac09_rejections_stick_and_moved_lines_only_move_evidence() {
     let conn = ws.connections(None, false, false, None).unwrap().into_iter().find(|c| c.kind == "event").unwrap();
     assert_eq!(ws.evidence_for("connection", &conn.id).unwrap().into_iter().find(|e| e.role == "from").unwrap().start_line, 7);
 
-    commit_files(&s.paths["orders"], &[("index.ts", Some(&format!("\n{}", spec_file("orders").replace("!order.paid", "!order.paid || order.cancelled"))))], "condition changed").unwrap();
+    commit_files(
+        &s.paths["orders"],
+        &[("index.ts", Some(&format!("\n{}", spec_file("orders").replace("!order.paid", "!order.paid || order.cancelled"))))],
+        "condition changed",
+    )
+    .unwrap();
     analyze(ws, &[orders], false);
     assert_eq!(ws.get_concept(&rule.id).unwrap().status, "candidate");
     let ops: Vec<String> = ws.history("concept", &rule.id).unwrap().into_iter().map(|h| h.op).collect();
@@ -387,7 +426,7 @@ fn ac10_interruptions_never_corrupt_the_published_result() {
     // 1. cancellation in the middle of an analysis
     commit_files(&s.paths["warehouse"], &[("extra.ts", Some("export function audit() {}\n"))], "extra").unwrap();
     let mid = ws
-        .analyze(&[wh.clone()], true, &mut |p| {
+        .analyze(std::slice::from_ref(&wh), true, &mut |p| {
             if p.phase == "list" {
                 ws.cancel_analysis();
             }
@@ -476,11 +515,19 @@ fn ac11_local_only_export_and_restore() {
 fn ac12_incremental_equals_full() {
     let s = setup(&NAMES, true);
     let ws = &s.ws;
-    commit_files(&s.paths["orders"], &[("payments.ts", Some("import { confirmOrder } from \"./index\";\nexport function settle(o: any) {\n  confirmOrder(o);\n}\n"))], "add").unwrap();
+    commit_files(
+        &s.paths["orders"],
+        &[("payments.ts", Some("import { confirmOrder } from \"./index\";\nexport function settle(o: any) {\n  confirmOrder(o);\n}\n"))],
+        "add",
+    )
+    .unwrap();
     ws.analyze(&[], false, &mut |_| {}).unwrap();
     commit_files(
         &s.paths["orders"],
-        &[("payments.ts", None), ("refunds.ts", Some("export function refund(o: { paid: boolean }) {\n  if (o.paid === false) throw new Error(\"not paid\");\n}\n"))],
+        &[
+            ("payments.ts", None),
+            ("refunds.ts", Some("export function refund(o: { paid: boolean }) {\n  if (o.paid === false) throw new Error(\"not paid\");\n}\n")),
+        ],
         "change + delete",
     )
     .unwrap();
@@ -504,7 +551,18 @@ fn ac12_incremental_equals_full() {
             .all("SELECT * FROM symbols", &[])
             .unwrap()
             .iter()
-            .map(|r| format!("{}:{}:{}:{}:{}-{}:{}", repo_name(w, &r.s("repo_id")), r.s("path"), r.s("kind"), r.s("qualified_name"), r.s("start_line"), r.s("end_line"), r.s("syntax_hash")))
+            .map(|r| {
+                format!(
+                    "{}:{}:{}:{}:{}-{}:{}",
+                    repo_name(w, &r.s("repo_id")),
+                    r.s("path"),
+                    r.s("kind"),
+                    r.s("qualified_name"),
+                    r.s("start_line"),
+                    r.s("end_line"),
+                    r.s("syntax_hash")
+                )
+            })
             .collect();
         v.sort();
         v

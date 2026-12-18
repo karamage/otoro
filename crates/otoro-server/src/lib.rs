@@ -203,33 +203,6 @@ pub async fn start(ws: Workspace, opts: ServeOptions) -> std::io::Result<Server>
     Ok(Server { url: format!("http://{shown}:{port}"), port, shutdown: Some(tx), task })
 }
 
-/// Start the server on a background thread with its own runtime; returns its URL.
-/// Used by the desktop app, which owns the main thread for its event loop.
-pub fn start_in_background(ws: Workspace, opts: ServeOptions) -> std::io::Result<String> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::Builder::new().name("otoro-server".into()).spawn(move || {
-        let rt = match tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build() {
-            Ok(rt) => rt,
-            Err(e) => {
-                let _ = tx.send(Err(e));
-                return;
-            }
-        };
-        rt.block_on(async move {
-            match start(ws, opts).await {
-                Ok(server) => {
-                    let _ = tx.send(Ok(server.url.clone()));
-                    server.wait().await;
-                }
-                Err(e) => {
-                    let _ = tx.send(Err(e));
-                }
-            }
-        });
-    })?;
-    rx.recv().map_err(|e| std::io::Error::other(e.to_string()))?
-}
-
 fn json_response(status: StatusCode, v: &Value) -> Response {
     let mut res = (status, v.to_string()).into_response();
     res.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json; charset=utf-8"));

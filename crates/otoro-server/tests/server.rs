@@ -23,7 +23,10 @@ fn post(port: u16, path: &str, body: &str, marked: bool) -> (u16, String) {
     let extra = if marked { "X-Otoro: 1\r\n" } else { "" };
     request(
         port,
-        &format!("POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n{extra}Content-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()),
+        &format!(
+            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n{extra}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        ),
     )
 }
 

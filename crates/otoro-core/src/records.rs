@@ -233,9 +233,9 @@ pub struct Rev<'a> {
 
 pub fn record_revision(store: &Store, rec: Rev) -> Result<()> {
     let seq = store.get("SELECT COALESCE(MAX(seq), 0) + 1 AS m FROM revisions", &[])?.map(|r| r.i("m")).unwrap_or(1);
-    let before = rec.before.as_ref().map(|v| to_json(v));
-    let after = rec.after.as_ref().map(|v| to_json(v));
-    let evidence = rec.evidence.as_ref().map(|v| to_json(v));
+    let before = rec.before.as_ref().map(to_json);
+    let after = rec.after.as_ref().map(to_json);
+    let evidence = rec.evidence.as_ref().map(to_json);
     store.run(
         "INSERT INTO revisions(id, seq, target_type, target_id, op, before_json, after_json, actor, at, reason, evidence_json) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         &[&uuid(), &seq, &rec.target_type, &rec.target_id, &rec.op, &before, &after, &rec.actor.unwrap_or("local"), &now_iso(), &rec.reason, &evidence],

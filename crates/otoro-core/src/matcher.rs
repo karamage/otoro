@@ -181,7 +181,8 @@ pub fn match_contracts(endpoints: &[Endpoint], services: &[Service]) -> MatchRes
         let key = p.key.as_deref().unwrap();
         let targets: Vec<&Endpoint> = subs.iter().copied().filter(|s| s.bus.as_deref() == Some(bus) && s.key.as_deref() == Some(key)).collect();
         if targets.is_empty() {
-            let other_bus: Vec<&Endpoint> = subs.iter().copied().filter(|s| s.key.as_deref() == Some(key) && s.bus.is_some() && s.bus.as_deref() != Some(bus)).collect();
+            let other_bus: Vec<&Endpoint> =
+                subs.iter().copied().filter(|s| s.key.as_deref() == Some(key) && s.bus.is_some() && s.bus.as_deref() != Some(bus)).collect();
             let reason = if !other_bus.is_empty() {
                 let mut buses: Vec<String> = Vec::new();
                 for s in other_bus.iter() {
@@ -217,7 +218,8 @@ pub fn match_contracts(endpoints: &[Endpoint], services: &[Service]) -> MatchRes
             set(&mut status, &s.id, "matched", None);
         } else {
             let key = s.key.as_deref().unwrap();
-            let versions: Vec<&Endpoint> = pubs.iter().copied().filter(|p| p.bus.as_deref() == Some(bus) && p.key.as_deref().map(|k| same_family(k, key)).unwrap_or(false)).collect();
+            let versions: Vec<&Endpoint> =
+                pubs.iter().copied().filter(|p| p.bus.as_deref() == Some(bus) && p.key.as_deref().map(|k| same_family(k, key)).unwrap_or(false)).collect();
             let reason = if !versions.is_empty() {
                 let list = versions.iter().map(|v| v.key.clone().unwrap_or_default()).collect::<Vec<_>>().join(", ");
                 format!("発行されているのは {list} です / only {list} is published")

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/otoro-core", "crates/otoro-server"]
+members = ["crates/otoro-core", "crates/otoro-server", "crates/otoro-mcp", "crates/otoro"]
 
 [workspace.package]
 version = "0.2.0"
@@ -23,7 +23,7 @@ oxc_parser = "0.163"
 oxc_span = "0.163"
 oxc_ast_visit = "0.163"
 oxc_str = "0.163"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
 rust-embed = "8"
 clap = { version = "4", features = ["derive"] }

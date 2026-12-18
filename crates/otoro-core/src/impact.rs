@@ -5,6 +5,7 @@
 //!   - events from publisher to subscribers,
 //!   - manual service dependencies towards the depending side,
 //!   - rules towards the use cases they guard.
+//!
 //! Context membership, aliases and correspondsTo never propagate impact.
 //! Moving through "realizes" or a contract does not count as a hop; calls / HTTP / events /
 //! dependencies do (default limit: 3). Visited nodes stop cycles; each hit keeps the
@@ -106,7 +107,17 @@ struct Edge {
 }
 
 fn step(via: &str, direction: &str, counted: bool, basis: &str, label: &str, evidence: Vec<StepEvidence>, ref_id: Option<String>) -> ImpactStep {
-    ImpactStep { via: via.into(), direction: direction.into(), counted, basis: basis.into(), label: label.into(), evidence, ref_id, from: String::new(), to: String::new() }
+    ImpactStep {
+        via: via.into(),
+        direction: direction.into(),
+        counted,
+        basis: basis.into(),
+        label: label.into(),
+        evidence,
+        ref_id,
+        from: String::new(),
+        to: String::new(),
+    }
 }
 
 pub fn analyze_impact(ws: &Workspace, start_id: &str, max_depth: Option<i64>, include_candidates: bool) -> Result<ImpactResult> {
@@ -125,9 +136,12 @@ pub fn analyze_impact(ws: &Workspace, start_id: &str, max_depth: Option<i64>, in
     }
 
     let relations: Vec<Relation> = store.all("SELECT * FROM relations WHERE status IN ('accepted','candidate')", &[])?.iter().map(row_to_relation).collect();
-    let connections: Vec<Connection> = store.all("SELECT * FROM connections WHERE detached = 0 AND status IN ('accepted','candidate')", &[])?.iter().map(row_to_connection).collect();
+    let connections: Vec<Connection> =
+        store.all("SELECT * FROM connections WHERE detached = 0 AND status IN ('accepted','candidate')", &[])?.iter().map(row_to_connection).collect();
     let concepts: HashMap<String, Concept> = ws.all_concepts()?.into_iter().map(|c| (c.id.clone(), c)).collect();
-    let symbol_row = |id: &str| -> Result<Option<Row>> { store.get("SELECT id, repo_id, service_id, path, qualified_name, kind, start_line, end_line, commit_sha FROM symbols WHERE id = ?", &[&id]) };
+    let symbol_row = |id: &str| -> Result<Option<Row>> {
+        store.get("SELECT id, repo_id, service_id, path, qualified_name, kind, start_line, end_line, commit_sha FROM symbols WHERE id = ?", &[&id])
+    };
 
     let mut nodes: IndexMap<String, ImpactNode> = IndexMap::new();
     let node_for = |nodes: &mut IndexMap<String, ImpactNode>, key: &str| -> Result<ImpactNode> {
@@ -207,11 +221,19 @@ pub fn analyze_impact(ws: &Workspace, start_id: &str, max_depth: Option<i64>, in
                 add(format!("s:{}", r.from_id), format!("c:{}", r.to_id), step("realizes", "internal", false, b, "realizes", ev, Some(r.id.clone())));
             }
             "guards" => {
-                add(format!("c:{}", r.from_id), format!("c:{}", r.to_id), step("guards", "internal", false, b, "guards", evidence_of("relation", &r.id)?, Some(r.id.clone())));
+                add(
+                    format!("c:{}", r.from_id),
+                    format!("c:{}", r.to_id),
+                    step("guards", "internal", false, b, "guards", evidence_of("relation", &r.id)?, Some(r.id.clone())),
+                );
             }
             "dependsOn" => {
                 // A depends on B: impact on B reaches A.
-                add(format!("v:{}", r.to_id), format!("v:{}", r.from_id), step("dependsOn", "dependent", true, b, r.reason.as_deref().unwrap_or("dependsOn"), vec![], Some(r.id.clone())));
+                add(
+                    format!("v:{}", r.to_id),
+                    format!("v:{}", r.from_id),
+                    step("dependsOn", "dependent", true, b, r.reason.as_deref().unwrap_or("dependsOn"), vec![], Some(r.id.clone())),
+                );
             }
             _ => {}
         }
@@ -407,17 +429,34 @@ pub fn analyze_impact(ws: &Workspace, start_id: &str, max_depth: Option<i64>, in
     }
     if !stale_connections.is_empty() || !stale_relations.is_empty() {
         let n = stale_connections.len() + stale_relations.len();
-        warnings.push(Warning { code: "stale".into(), message: format!("要再確認の関係が {n} 件あり、通常の経路から除外しています / {n} stale link(s) excluded from paths"), detail: None });
+        warnings.push(Warning {
+            code: "stale".into(),
+            message: format!("要再確認の関係が {n} 件あり、通常の経路から除外しています / {n} stale link(s) excluded from paths"),
+            detail: None,
+        });
     }
     if truncated {
-        warnings.push(Warning { code: "depth-limit".into(), message: format!("深さ {max_depth} で打ち切りました / stopped at depth {max_depth}"), detail: None });
+        warnings.push(Warning {
+            code: "depth-limit".into(),
+            message: format!("深さ {max_depth} で打ち切りました / stopped at depth {max_depth}"),
+            detail: None,
+        });
     }
     if origins.is_empty() && start.is_some() {
-        warnings.push(Warning { code: "no-implementation".into(), message: "承認済みの実装が紐付いていません / no accepted implementation is linked to this concept".into(), detail: None });
+        warnings.push(Warning {
+            code: "no-implementation".into(),
+            message: "承認済みの実装が紐付いていません / no accepted implementation is linked to this concept".into(),
+            detail: None,
+        });
     }
-    let pending = !include_candidates && connections.iter().any(|c| c.status == "candidate" && (reached_symbols.contains(&c.from_symbol_id) || reached_symbols.contains(&c.to_symbol_id)));
+    let pending = !include_candidates
+        && connections.iter().any(|c| c.status == "candidate" && (reached_symbols.contains(&c.from_symbol_id) || reached_symbols.contains(&c.to_symbol_id)));
     if pending {
-        warnings.push(Warning { code: "candidates-excluded".into(), message: "未承認の接続候補を除外しています / unreviewed connection candidates are excluded".into(), detail: None });
+        warnings.push(Warning {
+            code: "candidates-excluded".into(),
+            message: "未承認の接続候補を除外しています / unreviewed connection candidates are excluded".into(),
+            detail: None,
+        });
     }
 
     let start_v = match (&start, &start_symbol) {

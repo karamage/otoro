@@ -105,7 +105,11 @@ fn excludes_secrets_dependencies_generated_symlinks_and_declarations() {
 
 #[test]
 fn applies_include_and_exclude_globs() {
-    let sel = select_files(&[entry("src/a.ts", "100644", 10), entry("src/legacy/b.ts", "100644", 10), entry("scripts/c.ts", "100644", 10)], &["src".into()], &["**/legacy/**".into()]);
+    let sel = select_files(
+        &[entry("src/a.ts", "100644", 10), entry("src/legacy/b.ts", "100644", 10), entry("scripts/c.ts", "100644", 10)],
+        &["src".into()],
+        &["**/legacy/**".into()],
+    );
     let files: Vec<&str> = sel.files.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(files, vec!["src/a.ts"]);
 }

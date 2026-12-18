@@ -1,0 +1,13 @@
+[package]
+name = "otoro-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MCP server (stdio) for the Otoro workspace"
+
+[dependencies]
+otoro-core = { path = "../otoro-core" }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -81,7 +81,11 @@ pub fn export_ontology(ws: &Workspace, include_candidates: bool) -> Result<Value
         let remote = ws.store.get("SELECT remote_url FROM repos WHERE id = ?", &[&r.id])?.and_then(|x| x.truthy_s("remote_url"));
         repositories.push(json!({ "id": r.id, "name": r.name, "ref": r.ref_, "commit": r.published_commit, "remote": remote }));
     }
-    let services: Vec<Value> = ws.list_services(None)?.into_iter().map(|s| json!({ "id": s.id, "repoId": s.repo_id, "name": s.name, "rootDir": s.root_dir, "hosts": s.hosts, "bus": s.bus })).collect();
+    let services: Vec<Value> = ws
+        .list_services(None)?
+        .into_iter()
+        .map(|s| json!({ "id": s.id, "repoId": s.repo_id, "name": s.name, "rootDir": s.root_dir, "hosts": s.hosts, "bus": s.bus }))
+        .collect();
     let concepts_out: Vec<Value> = concepts
         .iter()
         .map(|c| {

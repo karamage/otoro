@@ -123,14 +123,21 @@ pub fn create_demo(dir: &Path, reset: bool, locale: Option<Locale>, log: &mut dy
             ctx.insert(repo, ws.accept_concept(&c.id, &p, None)?.concept.id);
         }
     }
-    let find = |ws: &Workspace, name: &str, kind: &str| -> Result<Option<crate::model::Concept>> { Ok(ws.all_concepts()?.into_iter().find(|c| c.name == name && c.kind == kind)) };
+    let find = |ws: &Workspace, name: &str, kind: &str| -> Result<Option<crate::model::Concept>> {
+        Ok(ws.all_concepts()?.into_iter().find(|c| c.name == name && c.kind == kind))
+    };
     let accept = |ws: &Workspace, name: &str, kind: &str, p: ConceptPatch| -> Result<()> {
         if let Some(c) = find(ws, name, kind)? {
             ws.accept_concept(&c.id, &p, None)?;
         }
         Ok(())
     };
-    accept(&ws, "confirmOrder", "UseCase", patch("注文確定", Some("受け付けた注文を確定し、在庫引当と通知を開始する"), &["confirmOrder", "注文の確定"], ctx.get("orders")))?;
+    accept(
+        &ws,
+        "confirmOrder",
+        "UseCase",
+        patch("注文確定", Some("受け付けた注文を確定し、在庫引当と通知を開始する"), &["confirmOrder", "注文の確定"], ctx.get("orders")),
+    )?;
     accept(&ws, "checkout", "UseCase", patch("購入手続き", None, &["checkout"], ctx.get("storefront")))?;
     accept(&ws, "reserveStock", "UseCase", patch("在庫引当", None, &["reserveStock", "引当"], ctx.get("warehouse")))?;
     accept(&ws, "cancelOrder", "UseCase", patch("注文取消", None, &["cancelOrder"], ctx.get("orders")))?;
@@ -185,7 +192,12 @@ pub fn create_demo(dir: &Path, reset: bool, locale: Option<Locale>, log: &mut dy
     }
 
     // Then the orders team renames a topic: the accepted connection must be re-reviewed (要再確認).
-    let cancel = FILES.iter().find(|(n, _)| *n == "orders").and_then(|(_, f)| f.iter().find(|(p, _)| *p == "src/usecases/cancel-order.ts")).map(|(_, t)| t.replacen("orders.cancelled.v1", "orders.cancelled.v2", 1)).unwrap_or_default();
+    let cancel = FILES
+        .iter()
+        .find(|(n, _)| *n == "orders")
+        .and_then(|(_, f)| f.iter().find(|(p, _)| *p == "src/usecases/cancel-order.ts"))
+        .map(|(_, t)| t.replacen("orders.cancelled.v1", "orders.cancelled.v2", 1))
+        .unwrap_or_default();
     commit_files(&dir.join("repos").join("orders"), &[("src/usecases/cancel-order.ts", Some(&cancel))], "orders: cancelled event v2")?;
     ws.analyze(&[ids["orders"].clone()], false, &mut |_| {})?;
     log("Demo ready.");

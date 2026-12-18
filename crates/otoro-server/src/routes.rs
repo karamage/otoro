@@ -92,6 +92,10 @@ pub(crate) fn dispatch(app: &Arc<App>, method: &Method, rest: &str, query: &str,
     let segs: Vec<String> = rest.split('/').map(percent_decode).collect();
     let segs: Vec<&str> = segs.iter().map(|s| s.as_str()).collect();
     let m = method.as_str();
+    // Route parameters are never empty: "/api/symbols/" has no route, as in the TS server.
+    if segs.iter().any(|s| s.is_empty()) {
+        return Err(OtoroError::new("not-found", format!("No route for {m} /api/{rest}")));
+    }
     if m == "POST" && segs.as_slice() == ["analyze"] {
         let ids: Vec<String> = body.get("repoIds").and_then(|v| from(v).ok()).unwrap_or_default();
         let full = body.get("full").map(|f| f.as_bool().unwrap_or(!f.is_null())).unwrap_or(false);
@@ -105,7 +109,8 @@ pub(crate) fn dispatch(app: &Arc<App>, method: &Method, rest: &str, query: &str,
         // ── Workspace ──
         ("GET", ["info"]) => {
             let mut info = serde_json::to_value(ws.info()?).unwrap_or(Value::Null);
-            info["schema"] = json!({ "conceptKinds": CONCEPT_KINDS, "relationTypes": otoro_core::model::ontology_relation_types(), "relationRules": relation_rules_json() });
+            info["schema"] =
+                json!({ "conceptKinds": CONCEPT_KINDS, "relationTypes": otoro_core::model::ontology_relation_types(), "relationRules": relation_rules_json() });
             ok(info)
         }
         ("PATCH", ["workspace"]) => {
@@ -191,7 +196,9 @@ pub(crate) fn dispatch(app: &Arc<App>, method: &Method, rest: &str, query: &str,
         ("GET", ["code"]) => code(ws, &q),
 
         // ── Ontology ──
-        ("GET", ["concepts"]) => ok(ws.concepts(list(&q, "status").as_deref(), list(&q, "kind").as_deref(), None, q.get("rejected").map(|r| r.as_str()) == Some("1"))?),
+        ("GET", ["concepts"]) => {
+            ok(ws.concepts(list(&q, "status").as_deref(), list(&q, "kind").as_deref(), None, q.get("rejected").map(|r| r.as_str()) == Some("1"))?)
+        }
         ("POST", ["concepts"]) => ok(ws.create_concept(&from::<ConceptInput>(&body)?)?),
         ("GET", ["concepts", id]) => ok(concept_detail(ws, id)?),
         ("PATCH", ["concepts", id]) => ok(ws.update_concept(id, &patch(&body)?, rev(&body))?),
@@ -215,7 +222,12 @@ pub(crate) fn dispatch(app: &Arc<App>, method: &Method, rest: &str, query: &str,
         ("POST", ["connections", id, "accept"]) => ok(ws.accept_connection(id, s(&body, "reason"), rev(&body))?),
         ("POST", ["connections", id, "reject"]) => ok(ws.reject_connection(id, s(&body, "reason"), rev(&body))?),
         ("POST", ["stale", "resolve"]) => {
-            ws.resolve_stale(&s(&body, "ownerType").unwrap_or_default(), &s(&body, "ownerId").unwrap_or_default(), &s(&body, "mode").unwrap_or_default(), s(&body, "reason"))?;
+            ws.resolve_stale(
+                &s(&body, "ownerType").unwrap_or_default(),
+                &s(&body, "ownerId").unwrap_or_default(),
+                &s(&body, "mode").unwrap_or_default(),
+                s(&body, "reason"),
+            )?;
             ok(json!({ "ok": true }))
         }
         ("POST", ["evidence"]) => {
@@ -275,7 +287,8 @@ fn code(ws: &otoro_core::workspace::Workspace, q: &HashMap<String, String>) -> R
     if is_published {
         merge(&mut out, ann);
     } else {
-        let annotations: Vec<Value> = ann["annotations"].as_array().cloned().unwrap_or_default().into_iter().filter(|a| a["evidence"]["commit"] == commit.as_str()).collect();
+        let annotations: Vec<Value> =
+            ann["annotations"].as_array().cloned().unwrap_or_default().into_iter().filter(|a| a["evidence"]["commit"] == commit.as_str()).collect();
         merge(&mut out, json!({ "annotations": annotations, "symbols": [], "endpoints": [], "guards": [] }));
     }
     ok(out)

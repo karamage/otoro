@@ -14,7 +14,7 @@ use crate::hash;
 use crate::matcher::{config_fingerprint, match_contracts, MATCH_RULES_VERSION};
 use crate::model::*;
 use crate::proposals::{generate_proposals, FactSet, Locale};
-use crate::reconcile::{delete_concept, reconcile, recompute_freshness, ReconcileStats};
+use crate::reconcile::{delete_concept, recompute_freshness, reconcile, ReconcileStats};
 use crate::records::*;
 use crate::util::{js_trim, nfkc_lower, now_iso, stable_json, uuid, OtoroError, Result};
 use regex::Regex;
@@ -33,6 +33,9 @@ pub fn analyzer_version() -> String {
 pub const DB_FILE: &str = "otoro.db";
 
 static SHA40: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[0-9a-f]{40}$").unwrap());
+
+/// Reports (phase, done, total, current file) while one repository is analyzed.
+type PhaseProgress<'a> = dyn FnMut(&str, i64, i64, Option<String>) + 'a;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -508,7 +511,10 @@ impl Workspace {
             if let Some(e) = &patch.exclude {
                 self.store.run("UPDATE repos SET exclude_json = ? WHERE id = ?", &[&to_json(e), &id])?;
             }
-            record_revision(&self.store, Rev { target_type: "repo", target_id: id, op: "update", before: Some(val(&before)), after: Some(val(patch)), ..Default::default() })?;
+            record_revision(
+                &self.store,
+                Rev { target_type: "repo", target_id: id, op: "update", before: Some(val(&before)), after: Some(val(patch)), ..Default::default() },
+            )?;
             if patch.ref_.is_some() || patch.include.is_some() || patch.exclude.is_some() {
                 self.store.run("UPDATE repos SET status = 'outdated' WHERE id = ? AND status = 'ready'", &[&id])?;
             }
@@ -524,7 +530,10 @@ impl Workspace {
         let probe = probe_repository(&abs_path(new_path).to_string_lossy())?;
         if let Some(pc) = &repo.published_commit {
             if !has_commit(&probe.root, pc) {
-                return Err(OtoroError::new("relocate-mismatch", format!("The repository at {} does not contain commit {}.", probe.root, &pc[..pc.len().min(12)])));
+                return Err(OtoroError::new(
+                    "relocate-mismatch",
+                    format!("The repository at {} does not contain commit {}.", probe.root, &pc[..pc.len().min(12)]),
+                ));
             }
         }
         if self.store.get("SELECT id FROM repos WHERE real_path = ? AND removed_at IS NULL AND id <> ?", &[&probe.real_root, &id])?.is_some() {
@@ -537,7 +546,14 @@ impl Workspace {
             )?;
             record_revision(
                 &self.store,
-                Rev { target_type: "repo", target_id: id, op: "relocate", before: Some(json!({ "path": repo.path })), after: Some(json!({ "path": probe.root })), ..Default::default() },
+                Rev {
+                    target_type: "repo",
+                    target_id: id,
+                    op: "relocate",
+                    before: Some(json!({ "path": repo.path })),
+                    after: Some(json!({ "path": probe.root })),
+                    ..Default::default()
+                },
             )
         })?;
         self.changed("repos")?;
@@ -548,7 +564,9 @@ impl Workspace {
         let repo = self.get_repo(id)?;
         let connections = self.store.count("SELECT COUNT(*) AS n FROM connections WHERE (from_repo = ? OR to_repo = ?) AND detached = 0", &[&id, &id])?;
         let evidence = self.store.count("SELECT COUNT(*) AS n FROM evidence WHERE repo_id = ?", &[&id])?;
-        let accepted = self.store.count("SELECT COUNT(*) AS n FROM connections WHERE (from_repo = ? OR to_repo = ?) AND status = 'accepted' AND detached = 0", &[&id, &id])?;
+        let accepted = self
+            .store
+            .count("SELECT COUNT(*) AS n FROM connections WHERE (from_repo = ? OR to_repo = ?) AND status = 'accepted' AND detached = 0", &[&id, &id])?;
         let realizations = self.store.count(
             "SELECT COUNT(*) AS n FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND s.repo_id = ? AND r.status = 'accepted'",
             &[&id],
@@ -564,7 +582,16 @@ impl Workspace {
             for t in ["symbols", "calls", "endpoints", "guards", "unresolved"] {
                 self.store.run(&format!("DELETE FROM {t} WHERE repo_id = ?"), &[&id])?;
             }
-            record_revision(&self.store, Rev { target_type: "repo", target_id: id, op: "unregister", before: Some(json!({ "name": repo.name, "path": repo.path })), ..Default::default() })?;
+            record_revision(
+                &self.store,
+                Rev {
+                    target_type: "repo",
+                    target_id: id,
+                    op: "unregister",
+                    before: Some(json!({ "name": repo.name, "path": repo.path })),
+                    ..Default::default()
+                },
+            )?;
             self.reconcile_all()?;
             Ok(())
         })?;
@@ -664,7 +691,10 @@ impl Workspace {
                 self.store.run("UPDATE services SET bus = ? WHERE id = ?", &[&bus, &id])?;
                 self.store.run("UPDATE endpoints SET bus = ? WHERE service_id = ? AND kind IN ('event-publish','event-subscribe')", &[&bus, &id])?;
             }
-            record_revision(&self.store, Rev { target_type: "service", target_id: id, op: "update", before: Some(val(&before)), after: Some(val(patch)), ..Default::default() })?;
+            record_revision(
+                &self.store,
+                Rev { target_type: "service", target_id: id, op: "update", before: Some(val(&before)), after: Some(val(patch)), ..Default::default() },
+            )?;
             self.reconcile_all()?;
             Ok(())
         })?;
@@ -813,7 +843,7 @@ impl Workspace {
         started_at: &str,
         mode: &str,
         result: &mut AnalysisResult,
-        progress: &mut dyn FnMut(&str, i64, i64, Option<String>),
+        progress: &mut PhaseProgress,
     ) -> Result<(AnalysisStats, ReconcileStats, i64)> {
         let cancel = &self.shared.cancel;
         let aborted = || OtoroError::new("aborted", "Analysis was cancelled");
@@ -825,7 +855,8 @@ impl Workspace {
         let commit = resolve_commit(&repo.path, repo.ref_.as_deref().unwrap_or("HEAD"))?;
         result.commit = Some(commit.clone());
         let services = self.list_services(Some(repo_id))?;
-        let config_hash = hash!(stable_json(&json!({ "include": repo.include, "exclude": repo.exclude, "services": config_fingerprint(&services) })), analyzer_version());
+        let config_hash =
+            hash!(stable_json(&json!({ "include": repo.include, "exclude": repo.exclude, "services": config_fingerprint(&services) })), analyzer_version());
         self.store.run("UPDATE repos SET target_sha = ? WHERE id = ?", &[&commit, &repo_id])?;
 
         progress("list", 0, 0, None);
@@ -848,7 +879,8 @@ impl Workspace {
             let cached = if full {
                 None
             } else {
-                self.store.get("SELECT facts_json FROM fact_cache WHERE blob_sha = ? AND ext = ? AND version = ?", &[&f.sha, &ext_of(&f.path), &EXTRACTOR_VERSION])?
+                self.store
+                    .get("SELECT facts_json FROM fact_cache WHERE blob_sha = ? AND ext = ? AND version = ?", &[&f.sha, &ext_of(&f.path), &EXTRACTOR_VERSION])?
             };
             match cached.and_then(|c| serde_json::from_str::<FileFacts>(&c.s("facts_json")).ok()) {
                 Some(ff) => {
@@ -887,7 +919,9 @@ impl Workspace {
                         }
                         items.push((sha.clone(), path, text));
                     }
-                    Err(_) => errors.push(AnalysisError { path, line: None, column: None, message: "UTF-8 として読み取れません / not valid UTF-8".into() }),
+                    Err(_) => {
+                        errors.push(AnalysisError { path, line: None, column: None, message: "UTF-8 として読み取れません / not valid UTF-8".into() })
+                    }
                 }
             }
         }
@@ -981,14 +1015,19 @@ impl Workspace {
             self.store.run(&format!("DELETE FROM {t} WHERE repo_id = ?"), &[&repo_id])?;
         }
         for s in linked.symbols.iter() {
-            let extra = to_json(&json!({ "docLines": s.doc_lines, "members": s.members, "readonlyMembers": s.readonly_members, "paramTypes": s.param_types, "roles": s.roles }));
+            let extra = to_json(
+                &json!({ "docLines": s.doc_lines, "members": s.members, "readonlyMembers": s.readonly_members, "paramTypes": s.param_types, "roles": s.roles }),
+            );
             self.store.run(
                 "INSERT INTO symbols(id, repo_id, service_id, path, kind, name, qualified_name, signature, start_line, end_line, exported, doc, commit_sha, syntax_hash, extra_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 &[&s.id, &s.repo_id, &s.service_id, &s.path, &s.kind, &s.name, &s.qualified_name, &s.signature, &s.start_line, &s.end_line, &(s.exported as i64), &s.doc, &s.commit, &s.syntax_hash, &extra],
             )?;
         }
         for c in linked.calls.iter() {
-            self.store.run("INSERT INTO calls(repo_id, from_symbol, to_symbol, path, line) VALUES (?,?,?,?,?)", &[&repo_id, &c.from_symbol_id, &c.to_symbol_id, &c.path, &c.line])?;
+            self.store.run(
+                "INSERT INTO calls(repo_id, from_symbol, to_symbol, path, line) VALUES (?,?,?,?,?)",
+                &[&repo_id, &c.from_symbol_id, &c.to_symbol_id, &c.path, &c.line],
+            )?;
         }
         for e in linked.endpoints.iter() {
             self.store.run(
@@ -1003,7 +1042,10 @@ impl Workspace {
             )?;
         }
         for u in linked.unresolved.iter() {
-            self.store.run("INSERT INTO unresolved(repo_id, path, line, kind, detail, reason) VALUES (?,?,?,?,?,?)", &[&u.repo_id, &u.path, &u.line, &u.kind, &u.detail, &u.reason])?;
+            self.store.run(
+                "INSERT INTO unresolved(repo_id, path, line, kind, detail, reason) VALUES (?,?,?,?,?,?)",
+                &[&u.repo_id, &u.path, &u.line, &u.kind, &u.detail, &u.reason],
+            )?;
         }
         Ok(())
     }
@@ -1019,8 +1061,18 @@ impl Workspace {
 
     pub fn load_facts(&self) -> Result<FactSet> {
         let services = self.list_services(None)?;
-        let symbols = self.store.all("SELECT s.* FROM symbols s JOIN repos r ON r.id = s.repo_id WHERE r.removed_at IS NULL ORDER BY s.id", &[])?.iter().map(row_to_symbol).collect();
-        let mut endpoints: Vec<Endpoint> = self.store.all("SELECT e.* FROM endpoints e JOIN repos r ON r.id = e.repo_id WHERE r.removed_at IS NULL ORDER BY e.id", &[])?.iter().map(row_to_endpoint).collect();
+        let symbols = self
+            .store
+            .all("SELECT s.* FROM symbols s JOIN repos r ON r.id = s.repo_id WHERE r.removed_at IS NULL ORDER BY s.id", &[])?
+            .iter()
+            .map(row_to_symbol)
+            .collect();
+        let mut endpoints: Vec<Endpoint> = self
+            .store
+            .all("SELECT e.* FROM endpoints e JOIN repos r ON r.id = e.repo_id WHERE r.removed_at IS NULL ORDER BY e.id", &[])?
+            .iter()
+            .map(row_to_endpoint)
+            .collect();
         // Bus settings are read live so a changed setting is matched without re-analysis.
         let bus_by_svc: HashMap<&str, Option<String>> = services.iter().map(|s| (s.id.as_str(), s.bus.clone())).collect();
         for e in endpoints.iter_mut() {
@@ -1030,7 +1082,12 @@ impl Workspace {
                 }
             }
         }
-        let guards = self.store.all("SELECT g.* FROM guards g JOIN repos r ON r.id = g.repo_id WHERE r.removed_at IS NULL ORDER BY g.id", &[])?.iter().map(row_to_guard).collect();
+        let guards = self
+            .store
+            .all("SELECT g.* FROM guards g JOIN repos r ON r.id = g.repo_id WHERE r.removed_at IS NULL ORDER BY g.id", &[])?
+            .iter()
+            .map(row_to_guard)
+            .collect();
         Ok(FactSet { services, symbols, endpoints, guards })
     }
 
@@ -1086,8 +1143,12 @@ impl Workspace {
 
     pub fn symbols_in(&self, repo_id: Option<&str>, path: Option<&str>) -> Result<Vec<LinkedSymbol>> {
         match (repo_id, path) {
-            (Some(r), Some(p)) => Ok(self.store.all("SELECT * FROM symbols WHERE repo_id = ? AND path = ? ORDER BY start_line", &[&r, &p])?.iter().map(row_to_symbol).collect()),
-            (Some(r), None) => Ok(self.store.all("SELECT * FROM symbols WHERE repo_id = ? ORDER BY path, start_line", &[&r])?.iter().map(row_to_symbol).collect()),
+            (Some(r), Some(p)) => {
+                Ok(self.store.all("SELECT * FROM symbols WHERE repo_id = ? AND path = ? ORDER BY start_line", &[&r, &p])?.iter().map(row_to_symbol).collect())
+            }
+            (Some(r), None) => {
+                Ok(self.store.all("SELECT * FROM symbols WHERE repo_id = ? ORDER BY path, start_line", &[&r])?.iter().map(row_to_symbol).collect())
+            }
             _ => Ok(self.load_facts()?.symbols),
         }
     }
@@ -1111,7 +1172,9 @@ impl Workspace {
         let eps: Vec<Endpoint> = self.endpoints(repo_id, None)?.into_iter().filter(|e| e.status != "matched").collect();
         let rows = match repo_id {
             Some(r) => self.store.all("SELECT * FROM unresolved WHERE repo_id = ? ORDER BY path, line", &[&r])?,
-            None => self.store.all("SELECT u.* FROM unresolved u JOIN repos r ON r.id = u.repo_id WHERE r.removed_at IS NULL ORDER BY u.repo_id, u.path, u.line", &[])?,
+            None => self
+                .store
+                .all("SELECT u.* FROM unresolved u JOIN repos r ON r.id = u.repo_id WHERE r.removed_at IS NULL ORDER BY u.repo_id, u.path, u.line", &[])?,
         };
         let refs: Vec<UnresolvedRef> = rows.iter().map(row_to_unresolved).filter(|r| !r.kind.starts_with("http") && !r.kind.starts_with("event")).collect();
         Ok(json!({ "endpoints": eps, "references": refs }))
@@ -1203,11 +1266,21 @@ impl Workspace {
     }
 
     pub fn evidence_for(&self, owner_type: &str, owner_id: &str) -> Result<Vec<Evidence>> {
-        Ok(self.store.all("SELECT * FROM evidence WHERE owner_type = ? AND owner_id = ? ORDER BY role, path, start_line", &[&owner_type, &owner_id])?.iter().map(row_to_evidence).collect())
+        Ok(self
+            .store
+            .all("SELECT * FROM evidence WHERE owner_type = ? AND owner_id = ? ORDER BY role, path, start_line", &[&owner_type, &owner_id])?
+            .iter()
+            .map(row_to_evidence)
+            .collect())
     }
 
     pub fn history(&self, target_type: &str, target_id: &str) -> Result<Vec<RevisionRecord>> {
-        Ok(self.store.all("SELECT * FROM revisions WHERE target_type = ? AND target_id = ? ORDER BY seq", &[&target_type, &target_id])?.iter().map(row_to_revision).collect())
+        Ok(self
+            .store
+            .all("SELECT * FROM revisions WHERE target_type = ? AND target_id = ? ORDER BY seq", &[&target_type, &target_id])?
+            .iter()
+            .map(row_to_revision)
+            .collect())
     }
 
     pub fn recent_history(&self, limit: i64) -> Result<Vec<RevisionRecord>> {
@@ -1489,13 +1562,18 @@ impl Workspace {
                 all.push(cand.name.clone());
             }
             let aliases = dedupe(&all);
-            self.store.run("UPDATE concepts SET aliases_json = ?, revision = revision + 1, updated_at = ? WHERE id = ?", &[&to_json(&aliases), &now_iso(), &into_id])?;
+            self.store.run(
+                "UPDATE concepts SET aliases_json = ?, revision = revision + 1, updated_at = ? WHERE id = ?",
+                &[&to_json(&aliases), &now_iso(), &into_id],
+            )?;
             for r in self.relations(Some(candidate_id), None, None, true)? {
                 let from_id = if r.from_id == candidate_id { into_id.to_string() } else { r.from_id.clone() };
                 let to_id = if r.to_id == candidate_id { into_id.to_string() } else { r.to_id.clone() };
                 let from_kind = if r.from_id == candidate_id { into.kind.clone() } else { r.from_kind.clone() };
                 let to_kind = if r.to_id == candidate_id { into.kind.clone() } else { r.to_kind.clone() };
-                let dup = self.store.get("SELECT id FROM relations WHERE from_id = ? AND type = ? AND to_id = ? AND id <> ?", &[&from_id, &r.type_, &to_id, &r.id])?;
+                let dup = self
+                    .store
+                    .get("SELECT id FROM relations WHERE from_id = ? AND type = ? AND to_id = ? AND id <> ?", &[&from_id, &r.type_, &to_id, &r.id])?;
                 if dup.is_some() || from_id == to_id || check_relation_kinds(&r.type_, &from_kind, &to_kind).is_some() {
                     self.store.run("DELETE FROM evidence WHERE owner_type='relation' AND owner_id = ?", &[&r.id])?;
                     self.store.run("DELETE FROM relations WHERE id = ?", &[&r.id])?;
@@ -1504,15 +1582,40 @@ impl Workspace {
                     }
                     continue;
                 }
-                self.store.run("UPDATE relations SET from_id=?, from_kind=?, to_id=?, to_kind=?, updated_at=? WHERE id=?", &[&from_id, &from_kind, &to_id, &to_kind, &now_iso(), &r.id])?;
+                self.store.run(
+                    "UPDATE relations SET from_id=?, from_kind=?, to_id=?, to_kind=?, updated_at=? WHERE id=?",
+                    &[&from_id, &from_kind, &to_id, &to_kind, &now_iso(), &r.id],
+                )?;
             }
             self.store.run("UPDATE evidence SET owner_id = ? WHERE owner_type = 'concept' AND owner_id = ?", &[&into_id, &candidate_id])?;
             self.store.run("UPDATE proposals SET target_id = ?, decision = 'merged' WHERE kind = 'concept' AND target_id = ?", &[&into_id, &candidate_id])?;
             self.store.run("UPDATE concepts SET context_id = ? WHERE context_id = ?", &[&into_id, &candidate_id])?;
             self.store.run("DELETE FROM concepts WHERE id = ?", &[&candidate_id])?;
             let after = json!({ "into": into_id });
-            record_revision(&self.store, Rev { target_type: "concept", target_id: into_id, op: "merge", before: Some(val(&cand)), after: Some(after.clone()), reason: reason.clone(), ..Default::default() })?;
-            record_revision(&self.store, Rev { target_type: "concept", target_id: candidate_id, op: "merged-into", before: Some(val(&cand)), after: Some(after), reason: reason.clone(), ..Default::default() })
+            record_revision(
+                &self.store,
+                Rev {
+                    target_type: "concept",
+                    target_id: into_id,
+                    op: "merge",
+                    before: Some(val(&cand)),
+                    after: Some(after.clone()),
+                    reason: reason.clone(),
+                    ..Default::default()
+                },
+            )?;
+            record_revision(
+                &self.store,
+                Rev {
+                    target_type: "concept",
+                    target_id: candidate_id,
+                    op: "merged-into",
+                    before: Some(val(&cand)),
+                    after: Some(after),
+                    reason: reason.clone(),
+                    ..Default::default()
+                },
+            )
         })?;
         self.changed("ontology")?;
         self.get_concept(into_id)
@@ -1526,7 +1629,10 @@ impl Workspace {
         self.store.tx(|| {
             delete_concept(&self.store, id)?;
             self.store.run("UPDATE proposals SET target_id = NULL WHERE target_id = ?", &[&id])?;
-            record_revision(&self.store, Rev { target_type: "concept", target_id: id, op: "delete", before: Some(val(&before)), reason: reason.clone(), ..Default::default() })
+            record_revision(
+                &self.store,
+                Rev { target_type: "concept", target_id: id, op: "delete", before: Some(val(&before)), reason: reason.clone(), ..Default::default() },
+            )
         })?;
         self.changed("ontology")
     }
@@ -1537,7 +1643,10 @@ impl Workspace {
             return Err(OtoroError::new("unknown-relation", format!("Unknown relation type: {t}")));
         };
         if rule.derived {
-            return Err(OtoroError::new("derived-relation", format!("{t} は解析から導出される関係のため手動では登録できません / {t} is derived from code and cannot be stored manually")));
+            return Err(OtoroError::new(
+                "derived-relation",
+                format!("{t} は解析から導出される関係のため手動では登録できません / {t} is derived from code and cannot be stored manually"),
+            ));
         }
         if from_id == to_id {
             return Err(OtoroError::new("self-relation", "自己への関係は登録できません / a node cannot relate to itself"));
@@ -1557,7 +1666,11 @@ impl Workspace {
         let status = input.status.clone().unwrap_or_else(|| "accepted".into());
         if let Some(e) = &existing {
             if e.s("status") != "rejected" {
-                return Err(OtoroError::with("duplicate-relation", "同じ関係が既に登録されています / this relation already exists", json!({ "id": e.s("id") })));
+                return Err(OtoroError::with(
+                    "duplicate-relation",
+                    "同じ関係が既に登録されています / this relation already exists",
+                    json!({ "id": e.s("id") }),
+                ));
             }
         }
         let id = existing.as_ref().map(|e| e.s("id")).unwrap_or_else(uuid);
@@ -1633,12 +1746,17 @@ impl Workspace {
         if let Some(issue) = check_relation_kinds(&before.type_, &fk, &tk) {
             return Err(OtoroError::new(issue.code, issue.message));
         }
-        if relation_rule(&before.type_).map(|r| r.reason_required).unwrap_or(false) && reason.clone().or(before.reason.clone()).filter(|r| !r.is_empty()).is_none() {
+        if relation_rule(&before.type_).map(|r| r.reason_required).unwrap_or(false)
+            && reason.clone().or(before.reason.clone()).filter(|r| !r.is_empty()).is_none()
+        {
             return Err(OtoroError::new("reason-required", format!("{} requires a reason", before.type_)));
         }
         self.store.tx(|| {
             self.ensure_endpoints_accepted(&before.from_id, &before.to_id, accept_endpoints)?;
-            self.store.run("UPDATE relations SET status='accepted', reason=COALESCE(?, reason), revision=revision+1, updated_at=? WHERE id=?", &[&reason, &now_iso(), &id])?;
+            self.store.run(
+                "UPDATE relations SET status='accepted', reason=COALESCE(?, reason), revision=revision+1, updated_at=? WHERE id=?",
+                &[&reason, &now_iso(), &id],
+            )?;
             let mut after = before.clone();
             after.status = "accepted".into();
             record_revision(
@@ -1692,7 +1810,15 @@ impl Workspace {
             self.store.run("UPDATE connections SET status='accepted', revision=revision+1, updated_at=? WHERE id=?", &[&now_iso(), &id])?;
             record_revision(
                 &self.store,
-                Rev { target_type: "connection", target_id: id, op: "accept", before: Some(val(&before)), reason: reason.clone(), evidence: Some(val(&self.evidence_for("connection", id)?)), ..Default::default() },
+                Rev {
+                    target_type: "connection",
+                    target_id: id,
+                    op: "accept",
+                    before: Some(val(&before)),
+                    reason: reason.clone(),
+                    evidence: Some(val(&self.evidence_for("connection", id)?)),
+                    ..Default::default()
+                },
             )
         })?;
         self.changed("ontology")?;

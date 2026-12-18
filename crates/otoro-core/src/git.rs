@@ -36,9 +36,11 @@ fn enriched_path() -> Option<String> {
 }
 
 fn git_bytes(cwd: &str, args: &[&str]) -> Result<Vec<u8>> {
-    let out = command(cwd).args(args).stdin(Stdio::null()).output().map_err(|e| {
-        OtoroError::with("git-failed", format!("git could not be started: {e}"), json!({ "args": args }))
-    })?;
+    let out = command(cwd)
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| OtoroError::with("git-failed", format!("git could not be started: {e}"), json!({ "args": args })))?;
     if !out.status.success() {
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
         let msg = if stderr.is_empty() { format!("git exited with {}", out.status) } else { stderr };

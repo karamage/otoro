@@ -130,7 +130,8 @@ struct Shared {
 pub fn repo_map(ws: &Workspace, include_candidates: Option<bool>, repo_ids: &[String]) -> Result<Value> {
     let repos: Vec<_> = ws.list_repos()?.into_iter().filter(|r| repo_ids.is_empty() || repo_ids.contains(&r.id)).collect();
     let ids: HashSet<String> = repos.iter().map(|r| r.id.clone()).collect();
-    let conns: Vec<Connection> = ws.connections(None, false, false, None)?.into_iter().filter(|c| ids.contains(&c.from_repo_id) && ids.contains(&c.to_repo_id)).collect();
+    let conns: Vec<Connection> =
+        ws.connections(None, false, false, None)?.into_iter().filter(|c| ids.contains(&c.from_repo_id) && ids.contains(&c.to_repo_id)).collect();
     let services = ws.list_services(None)?;
     let st = &ws.store;
     let counts = |repo_id: &str| -> Result<Value> {
@@ -200,7 +201,10 @@ pub fn repo_map(ws: &Workspace, include_candidates: Option<bool>, repo_ids: &[St
     }
 
     // Shared business concepts: a different line style, never counted as communication.
-    let realizes = st.all("SELECT r.to_id AS concept_id, s.repo_id FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND r.status = 'accepted'", &[])?;
+    let realizes = st.all(
+        "SELECT r.to_id AS concept_id, s.repo_id FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND r.status = 'accepted'",
+        &[],
+    )?;
     let mut repos_by_concept: IndexMap<String, IndexSet<String>> = IndexMap::new();
     for r in realizes.iter() {
         repos_by_concept.entry(r.s("concept_id")).or_default().insert(r.s("repo_id"));
@@ -290,7 +294,10 @@ pub fn domain_model(ws: &Workspace, include_candidates: Option<bool>) -> Result<
     for r in ws.store.all("SELECT DISTINCT owner_id, repo_id FROM evidence WHERE owner_type = 'concept'", &[])? {
         repo_ids.entry(r.s("owner_id")).or_default().insert(r.s("repo_id"));
     }
-    for r in ws.store.all("SELECT DISTINCT r.to_id, s.repo_id FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND r.status <> 'rejected'", &[])? {
+    for r in ws.store.all(
+        "SELECT DISTINCT r.to_id, s.repo_id FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND r.status <> 'rejected'",
+        &[],
+    )? {
         repo_ids.entry(r.s("to_id")).or_default().insert(r.s("repo_id"));
     }
     let out: Vec<Value> = concepts
@@ -339,7 +346,8 @@ pub fn concept_detail(ws: &Workspace, id: &str) -> Result<Value> {
             })
         })
         .collect();
-    let members: Vec<Concept> = if concept.kind == "Context" { ws.all_concepts()?.into_iter().filter(|c| c.context_id.as_deref() == Some(id)).collect() } else { vec![] };
+    let members: Vec<Concept> =
+        if concept.kind == "Context" { ws.all_concepts()?.into_iter().filter(|c| c.context_id.as_deref() == Some(id)).collect() } else { vec![] };
     Ok(json!({
         "concept": concept,
         "context": context,
@@ -482,7 +490,8 @@ pub fn code_annotations(ws: &Workspace, repo_id: &str, path: &str) -> Result<Val
 
 pub fn review_queue(ws: &Workspace) -> Result<Value> {
     let scores = proposal_scores(ws)?;
-    let reproposed: HashSet<String> = ws.store.all("SELECT DISTINCT target_id FROM revisions WHERE op = 'reproposed'", &[])?.iter().map(|r| r.s("target_id")).collect();
+    let reproposed: HashSet<String> =
+        ws.store.all("SELECT DISTINCT target_id FROM revisions WHERE op = 'reproposed'", &[])?.iter().map(|r| r.s("target_id")).collect();
     let mut cands: Vec<(Concept, f64, bool)> = ws
         .concepts(Some(&["candidate".to_string()]), None, None, false)?
         .into_iter()
@@ -493,10 +502,7 @@ pub fn review_queue(ws: &Workspace) -> Result<Value> {
         })
         .collect();
     cands.sort_by(|a, b| {
-        (b.2 as i32)
-            .cmp(&(a.2 as i32))
-            .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
-            .then_with(|| locale_cmp(&a.0.name, &b.0.name))
+        (b.2 as i32).cmp(&(a.2 as i32)).then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)).then_with(|| locale_cmp(&a.0.name, &b.0.name))
     });
     let candidates: Vec<Value> = cands.iter().map(|(c, s, rp)| spread(c, json!({ "score": num(*s), "reproposed": rp }))).collect();
     let mut relation_candidates = Vec::new();
@@ -510,7 +516,8 @@ pub fn review_queue(ws: &Workspace) -> Result<Value> {
     }
     let with_repos = |c: &Connection| spread(c, json!({ "fromRepo": repo_name(ws, &c.from_repo_id), "toRepo": repo_name(ws, &c.to_repo_id) }));
     let connection_candidates: Vec<Value> = ws.connections(None, false, false, Some(&["candidate".to_string()]))?.iter().map(with_repos).collect();
-    let stale_concepts: Vec<Concept> = ws.concepts(Some(&["accepted".to_string()]), None, None, false)?.into_iter().filter(|c| c.freshness == "stale").collect();
+    let stale_concepts: Vec<Concept> =
+        ws.concepts(Some(&["accepted".to_string()]), None, None, false)?.into_iter().filter(|c| c.freshness == "stale").collect();
     let mut stale_relations = Vec::new();
     for r in ws.relations(None, None, Some(&["accepted".to_string()]), false)? {
         if r.freshness != "stale" {

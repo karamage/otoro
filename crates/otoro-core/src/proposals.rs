@@ -129,10 +129,14 @@ static INFRA_NAMES: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(Error|Exception|Controller|Service|Repository|Repo|Module|Client|Provider|Factory|Builder|Util|Utils|Helper|Helpers|Middleware|Plugin|Adapter|Gateway|Logger|Router|Handler|Component|Hook|Store|Mock|Test|Spec)$").unwrap()
 });
 static DTO_NAMES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(Props|Options|Opts|Config|Settings|Params|Args|Request|Response|Dto|DTO|Input|Output|Payload|Result|State|Context|Env|Schema|Type|Types)$").unwrap()
+    Regex::new(r"(Props|Options|Opts|Config|Settings|Params|Args|Request|Response|Dto|DTO|Input|Output|Payload|Result|State|Context|Env|Schema|Type|Types)$")
+        .unwrap()
 });
 static VALUE_NAMES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(Money|Amount|Price|Address|Email|Phone|Period|Range|Quantity|Qty|Currency|Name|Code|Coordinates|Percentage|Rate|Duration|Date|Time|Url|Uri|Sku|Id)$").unwrap()
+    Regex::new(
+        r"(Money|Amount|Price|Address|Email|Phone|Period|Range|Quantity|Qty|Currency|Name|Code|Coordinates|Percentage|Rate|Duration|Date|Time|Url|Uri|Sku|Id)$",
+    )
+    .unwrap()
 });
 static LOWER_ID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]+Id$").unwrap());
 static ROUTE_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|handler|default)$").unwrap());
@@ -351,21 +355,31 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
     let mut relations: IndexMap<String, RelationProposal> = IndexMap::new();
     let sym_by_id: HashMap<&str, &LinkedSymbol> = facts.symbols.iter().map(|s| (s.id.as_str(), s)).collect();
 
-    let add_relation = |relations: &mut IndexMap<String, RelationProposal>, type_: &str, from: ProposalEnd, to: ProposalEnd, reason: &str, evidence: Vec<EvidenceDraft>| {
-        let key = format!("{type_}:{}->{}", from.key(), to.key());
-        if let Some(existing) = relations.get_mut(&key) {
-            for ev in evidence {
-                if !existing.evidence.iter().any(|x| x.anchor == ev.anchor && x.role == ev.role) {
-                    existing.evidence.push(ev);
+    let add_relation =
+        |relations: &mut IndexMap<String, RelationProposal>, type_: &str, from: ProposalEnd, to: ProposalEnd, reason: &str, evidence: Vec<EvidenceDraft>| {
+            let key = format!("{type_}:{}->{}", from.key(), to.key());
+            if let Some(existing) = relations.get_mut(&key) {
+                for ev in evidence {
+                    if !existing.evidence.iter().any(|x| x.anchor == ev.anchor && x.role == ev.role) {
+                        existing.evidence.push(ev);
+                    }
                 }
+                return;
             }
-            return;
-        }
-        relations.insert(
-            key.clone(),
-            RelationProposal { key: key.clone(), kind: "relation".into(), type_: type_.into(), from, to, reason: reason.into(), input_hash: hash!(key), evidence },
-        );
-    };
+            relations.insert(
+                key.clone(),
+                RelationProposal {
+                    key: key.clone(),
+                    kind: "relation".into(),
+                    type_: type_.into(),
+                    from,
+                    to,
+                    reason: reason.into(),
+                    input_hash: hash!(key),
+                    evidence,
+                },
+            );
+        };
 
     let context_key_of = |service_id: Option<&String>| service_id.map(|sid| format!("context:{sid}"));
 
@@ -441,7 +455,14 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
                 evidence,
             },
         );
-        add_relation(&mut relations, "realizes", ProposalEnd::node(&s.id, "Symbol"), ProposalEnd::proposal(&key), t.realizes(), vec![sym_evidence(s, "declaration", "ast")]);
+        add_relation(
+            &mut relations,
+            "realizes",
+            ProposalEnd::node(&s.id, "Symbol"),
+            ProposalEnd::proposal(&key),
+            t.realizes(),
+            vec![sym_evidence(s, "declaration", "ast")],
+        );
     }
 
     // ── UseCase candidates ──
@@ -498,7 +519,14 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
                 evidence,
             },
         );
-        add_relation(&mut relations, "realizes", ProposalEnd::node(&s.id, "Symbol"), ProposalEnd::proposal(&key), t.realizes(), vec![sym_evidence(s, "declaration", "ast")]);
+        add_relation(
+            &mut relations,
+            "realizes",
+            ProposalEnd::node(&s.id, "Symbol"),
+            ProposalEnd::proposal(&key),
+            t.realizes(),
+            vec![sym_evidence(s, "declaration", "ast")],
+        );
     }
 
     // ── actsOn: UseCase → Entity/ValueObject via parameter types ──
@@ -540,11 +568,7 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
         let f = sym_by_id.get(g.symbol_id.as_str()).copied();
         let fn_name = f.map(|f| f.qualified_name.clone()).unwrap_or_else(|| g.symbol.clone());
         let key = format!("rule:{}", g.id);
-        let ex = if !g.throws.is_empty() {
-            g.throws.clone()
-        } else {
-            g.message.clone().filter(|m| !m.is_empty()).unwrap_or_else(|| "throw".into())
-        };
+        let ex = if !g.throws.is_empty() { g.throws.clone() } else { g.message.clone().filter(|m| !m.is_empty()).unwrap_or_else(|| "throw".into()) };
         let evidence = EvidenceDraft {
             role: "condition".into(),
             anchor: g.symbol_id.clone(),
@@ -626,7 +650,14 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
         for e in eps.iter() {
             let ch = channel_id(e.bus.as_deref(), e.topic.as_deref().unwrap());
             let sym = sym_by_id.get(e.symbol_id.as_str()).copied();
-            add_relation(&mut relations, "carries", ProposalEnd::node(&ch, "EventChannel"), ProposalEnd::proposal(&key), t.carries(), ep_evidence(e, sym, "topic"));
+            add_relation(
+                &mut relations,
+                "carries",
+                ProposalEnd::node(&ch, "EventChannel"),
+                ProposalEnd::proposal(&key),
+                t.carries(),
+                ep_evidence(e, sym, "topic"),
+            );
             if let Some(sym) = sym {
                 if concepts.contains_key(&usecase_key(sym)) {
                     let publish = e.kind == "event-publish";
