@@ -1,7 +1,6 @@
 node_modules/
 dist/
 dist-desktop/
-desktop/target/
 .otoro/
 *.db
 *.db-journal

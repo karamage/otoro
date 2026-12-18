@@ -27,7 +27,7 @@ serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 tao = { version = "0.30", optional = true }
-wry = { version = "0.47", optional = true }
+wry = { version = "0.47", optional = true, features = ["devtools"] }
 muda = { version = "0.15", optional = true }
 rfd = { version = "0.15", optional = true }
 

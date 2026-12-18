@@ -741,9 +741,10 @@ fn main() {
     unsafe {
         libc::signal(libc::SIGPIPE, libc::SIG_DFL);
     }
-    // Finder starts Otoro.app with no arguments (or an old-style -psn_ one): open the window.
+    // Finder starts Otoro.app without a terminal and with no arguments (or an old-style -psn_
+    // one): open the window. The same binary run from a shell stays the CLI.
     #[cfg(feature = "desktop")]
-    if desktop::launched_from_app_bundle() && std::env::args().skip(1).all(|a| a.starts_with("-psn")) {
+    if desktop::launched_from_app_bundle() && !std::io::stdin().is_terminal() && std::env::args().skip(1).all(|a| a.starts_with("-psn")) {
         desktop::run(desktop::CliArgs { workspace: None, demo: false, dev_url: None });
     }
     let cli = Cli::parse();

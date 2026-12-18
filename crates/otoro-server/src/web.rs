@@ -10,7 +10,7 @@ use std::path::{Component, Path};
 #[allow_missing = true]
 struct Assets;
 
-const NOT_BUILT: &str = "<!doctype html><meta charset=\"utf-8\"><title>Otoro</title><body style=\"font-family:system-ui;padding:2rem\"><h1>大トロ API is running</h1><p>The web UI is not built. Run <code>npm run build:web</code> or use <code>npm run dev:web</code>.</p></body>";
+const NOT_BUILT: &str = "<!doctype html><meta charset=\"utf-8\"><title>Otoro</title><body style=\"font-family:system-ui;padding:2rem\"><h1>大トロ API is running</h1><p>The web UI is not built. Run <code>npm run build</code> and rebuild the binary, or use <code>npm run dev</code>.</p></body>";
 
 fn mime(path: &str) -> &'static str {
     let ext = path.rsplit_once('.').map(|(_, e)| e).unwrap_or("");

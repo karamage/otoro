@@ -11,8 +11,8 @@ export type {
   CandidateKind,
   RelationType,
   RelationRule,
-} from "../../src/core/model.ts";
-import type { Concept, Connection, Evidence, Relation, Repo, Service, RevisionRecord, Endpoint, RelationRule } from "../../src/core/model.ts";
+} from "./model.ts";
+import type { Concept, Connection, Evidence, Relation, Repo, Service, RevisionRecord, Endpoint, RelationRule } from "./model.ts";
 
 export interface Info {
   dir: string;

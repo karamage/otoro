@@ -1,72 +1,14 @@
 {
-  "name": "otoro",
-  "version": "0.1.0",
-  "description": "大トロ (Otoro) — Local-first domain ontology IDE & MCP server for TypeScript microservices. Extract business concepts, rules, and cross-repository impact graphs from Git with human-in-the-loop review.",
-  "keywords": [
-    "ontology",
-    "domain-ontology",
-    "domain-driven-design",
-    "ddd",
-    "ubiquitous-language",
-    "knowledge-graph",
-    "code-analysis",
-    "static-analysis",
-    "microservices",
-    "impact-analysis",
-    "typescript",
-    "mcp",
-    "mcp-server",
-    "model-context-protocol",
-    "claude-code",
-    "cursor",
-    "ai-coding-agents",
-    "local-first",
-    "sqlite",
-    "ide"
-  ],
-  "homepage": "https://karamage.github.io/otoro/",
-  "bugs": {
-    "url": "https://github.com/karamage/otoro/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/karamage/otoro.git"
-  },
+  "name": "otoro-web",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Web UI of 大トロ (Otoro). The app itself is the Rust workspace in crates/; this package only builds dist/web, which the binary embeds.",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "otoro": "bin/otoro.js"
-  },
-  "files": [
-    "bin",
-    "dist",
-    "README.md",
-    "README.ja.md",
-    "LICENSE"
-  ],
-  "engines": {
-    "node": ">=22.13"
-  },
   "scripts": {
-    "build": "npm run build:core && npm run build:web",
-    "build:core": "tsc -p tsconfig.build.json",
-    "build:web": "vite build web",
-    "dev": "node bin/otoro.js serve --no-open",
-    "dev:web": "vite web",
-    "dev:desktop": "node scripts/dev-desktop.mjs",
-    "package:macos": "node scripts/package-macos.mjs",
-    "package:macos:dmg": "node scripts/package-macos.mjs --dmg",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "demo": "node bin/otoro.js demo",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/server": "^2.6.0",
-    "commander": "^15.1.0",
-    "typescript": "~6.0.3",
-    "zod": "^4.6.7"
+    "build": "vite build web",
+    "dev": "vite web",
+    "typecheck": "tsc -p web/tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
@@ -80,7 +22,7 @@
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "typescript": "~6.0.3",
+    "vite": "^8.4.4"
   }
 }

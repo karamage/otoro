@@ -12,7 +12,7 @@ and cross-repository HTTP/event links it finds, and keeps the definitions your t
 [![Website](https://img.shields.io/badge/docs-karamage.github.io%2Fotoro-f2a0a6.svg)](https://karamage.github.io/otoro/)
 [![CI](https://github.com/karamage/otoro/actions/workflows/ci.yml/badge.svg)](https://github.com/karamage/otoro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a9c76e.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.13-7db2e8.svg)
+![Rust](https://img.shields.io/badge/built%20with-Rust-7db2e8.svg)
 ![MCP](https://img.shields.io/badge/MCP-stdio%20server-b892e0.svg)
 ![Local only](https://img.shields.io/badge/runs-100%25%20local-5cc2b5.svg)
 
@@ -44,19 +44,44 @@ requires no LLM API key, and sends nothing over the network.
 
 ## Quick start
 
+### macOS app
+
+**[Download Otoro for macOS (Apple Silicon, .dmg)](https://github.com/karamage/otoro/releases/latest)** · [All releases](https://github.com/karamage/otoro/releases)
+
+Open the .dmg, drag Otoro.app to Applications, and choose **Open Demo Workspace** in the launcher. Only `git` is required.
+
+Otoro is a single Rust binary with the Web IDE embedded: the same file is the desktop app, the `otoro` CLI, and the MCP server.
+Since 0.2.0 it no longer bundles a Node.js runtime, which cut the download to about a tenth:
+
+| | 0.1.0 (Node.js) | 0.2.0 (Rust) |
+| --- | ---: | ---: |
+| .dmg download | 68 MB | 6.7 MB |
+| Otoro.app on disk | 164 MB | 10 MB |
+| Processes while running | app + Node.js server | one |
+
+To use the CLI from the app, link it onto your `PATH`:
+
+```sh
+ln -s /Applications/Otoro.app/Contents/MacOS/otoro /usr/local/bin/otoro
+```
+
+### From source (macOS, Linux)
+
 ```sh
 git clone https://github.com/karamage/otoro.git
 cd otoro
-npm install
-npm run build
-npm run demo          # creates five sample TypeScript services under ~/.otoro/demo and opens the IDE
+npm ci && npm run build               # builds the Web IDE that the binary embeds
+cargo install --path crates/otoro     # installs the otoro command (add --features desktop for the macOS window)
+otoro demo                            # creates five sample TypeScript services under ~/.otoro/demo and opens the IDE
 ```
+
+Building needs Rust (stable) and Node.js (only to build the Web IDE). Running needs nothing but `git` on your `PATH`.
 
 The demo registers five small services (`storefront`, `orders`, `payments`, `warehouse`, `notifications`), analyzes them, accepts
 a few definitions the way an engineer would, and then renames an event topic in `orders` so you can see a confirmed
 cross-repository connection turn into *needs review*.
 
-To use the `otoro` command anywhere, install it globally from the clone with `npm install -g .`. Then run it on your own repositories:
+Then run it on your own repositories:
 
 ```sh
 cd ~/work                                   # any directory: the SQLite workspace lives in ./.otoro
@@ -66,32 +91,21 @@ otoro analyze
 otoro                                       # opens http://127.0.0.1:4649
 ```
 
-Requires **Node.js 22.13 or later** and `git` on your `PATH`. Zero native dependencies (Otoro uses Node's built-in `node:sqlite`).
-
-### macOS desktop app (Rust)
-
-**[Download Otoro 0.1.0 for macOS (Apple Silicon, .dmg)](https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg)** · [All releases](https://github.com/karamage/otoro/releases)
-
-The .dmg is signed with a Developer ID certificate and notarized by Apple. It bundles the Node.js runtime, so only `git` is required.
-
-Otoro also ships a lightweight native macOS desktop shell built with Rust (`tao` + `wry` WKWebView, ~1.2 MB native binary) in [`desktop/`](desktop/). It starts the local Otoro backend on an ephemeral localhost port and adds a native menu bar, workspace switcher, folder picker dialogs for adding/relocating repositories, and native Save dialogs for JSON export and SQLite backups.
+### Building the macOS app
 
 ```sh
-# Run in development mode (requires Rust 1.85+ and Node.js 22.13+)
-npm run dev:desktop -- --demo
-
-# Build dist-desktop/Otoro.app (or a .dmg installer)
-npm run package:macos
-npm run package:macos:dmg
-
-# Optional: embed the local Node binary inside Otoro.app for standalone distribution
-node scripts/package-macos.mjs --bundle-node --dmg
+scripts/package-macos.sh            # dist-desktop/Otoro.app
+scripts/package-macos.sh --dmg      # and a .dmg installer
+otoro desktop --demo                # run the window from a source build (cargo build --features desktop)
 
 # Release build: Developer ID signing + notarization
 OTORO_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 OTORO_NOTARY_PROFILE=<notarytool-keychain-profile> \
-  node scripts/package-macos.mjs --bundle-node --dmg
+  scripts/package-macos.sh --dmg
 ```
+
+The window is a native `tao` + `wry` (WKWebView) shell with a menu bar, a workspace switcher, folder pickers, and Save dialogs
+for JSON export and SQLite backups. It serves the workspace in-process on an ephemeral localhost port.
 
 ## What you get
 
@@ -276,15 +290,16 @@ Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Development
 
 ```sh
-npm install
-npm run dev            # API server on :4649 (uses ./.otoro)
-npm run dev:web        # Vite dev server with hot reload, proxied to the API
-npm test               # acceptance and unit tests
-npm run typecheck
+npm ci && npm run build      # Web IDE → dist/web (embedded at compile time)
+cargo run -p otoro -- serve  # API and IDE on :4649 (uses ./.otoro)
+npm run dev                  # Vite dev server with hot reload, proxied to the API
+cargo test --workspace       # acceptance and unit tests
+cargo clippy --workspace --all-targets && cargo fmt --all
 ```
 
-The analysis engine lives in `src/core` (zero UI dependencies), the HTTP API in `src/server`, the CLI in `src/cli`, the MCP
-server in `src/mcp`, and the React Web IDE in `web/`.
+The workspace has four crates: the analysis engine in `crates/otoro-core` (no UI or network code), the local HTTP API in
+`crates/otoro-server`, the MCP server in `crates/otoro-mcp`, and the `otoro` binary (CLI and desktop window) in `crates/otoro`.
+The React Web IDE lives in `web/`. TypeScript is parsed with [oxc](https://oxc.rs).
 
 ## Why "Otoro"?
 

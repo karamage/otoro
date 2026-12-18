@@ -11,7 +11,7 @@
 [![Website](https://img.shields.io/badge/docs-karamage.github.io%2Fotoro%2Fja-f2a0a6.svg)](https://karamage.github.io/otoro/ja/)
 [![CI](https://github.com/karamage/otoro/actions/workflows/ci.yml/badge.svg)](https://github.com/karamage/otoro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a9c76e.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.13-7db2e8.svg)
+![Rust](https://img.shields.io/badge/built%20with-Rust-7db2e8.svg)
 ![MCP](https://img.shields.io/badge/MCP-stdio%20server-b892e0.svg)
 ![Local only](https://img.shields.io/badge/runs-100%25%20local-5cc2b5.svg)
 
@@ -38,17 +38,42 @@
 
 ## はじめかた
 
+### macOS アプリ
+
+**[macOS版 大トロをダウンロード（Apple Silicon、.dmg）](https://github.com/karamage/otoro/releases/latest)** · [リリース一覧](https://github.com/karamage/otoro/releases)
+
+.dmg を開いて Otoro.app をアプリケーションフォルダへドラッグし、ランチャーで **Open Demo Workspace** を選びます。別途必要なのは `git` だけです。
+
+大トロは Web IDE を埋め込んだ Rust のバイナリ1つで動きます。デスクトップアプリ、`otoro` CLI、MCP サーバーはすべて同じファイルです。
+0.2.0 から Node.js ランタイムを同梱しなくなり、ダウンロードは約10分の1になりました。
+
+| | 0.1.0（Node.js） | 0.2.0（Rust） |
+| --- | ---: | ---: |
+| .dmg のダウンロード | 68 MB | 6.7 MB |
+| インストール後の Otoro.app | 164 MB | 10 MB |
+| 実行中のプロセス | アプリ + Node.js サーバー | 1つ |
+
+アプリに入っている CLI を使うには、`PATH` 上にリンクを張ります。
+
+```sh
+ln -s /Applications/Otoro.app/Contents/MacOS/otoro /usr/local/bin/otoro
+```
+
+### ソースから（macOS、Linux）
+
 ```sh
 git clone https://github.com/karamage/otoro.git
 cd otoro
-npm install
-npm run build
-npm run demo          # ~/.otoro/demo に5つのサンプルサービスを作り、IDEを開きます
+npm ci && npm run build               # バイナリに埋め込む Web IDE をビルドします
+cargo install --path crates/otoro     # otoro コマンドを入れます（macOS のウィンドウも使うなら --features desktop）
+otoro demo                            # ~/.otoro/demo に5つのサンプルサービスを作り、IDEを開きます
 ```
+
+ビルドには Rust（stable）と、Web IDE のビルド用に Node.js が要ります。実行時に必要なのは `PATH` 上の `git` だけです。
 
 デモでは`storefront`・`orders`・`payments`・`warehouse`・`notifications`の5サービスを登録して解析し、人が行うようにいくつかの定義を確定します。そのあと`orders`のイベントのトピック名を変えるため、確定済みのつながりが「要再確認」に変わる様子を確認できます。
 
-`otoro`コマンドをどこからでも使うには、クローンしたディレクトリで`npm install -g .`を実行します。自分のリポジトリで使う手順は次のとおりです。
+自分のリポジトリで使う手順は次のとおりです。
 
 ```sh
 cd ~/work                                   # どこでも可。SQLiteワークスペースは ./.otoro に作られます
@@ -58,32 +83,20 @@ otoro analyze
 otoro                                       # http://127.0.0.1:4649 が開きます
 ```
 
-**Node.js 22.13以上**と、`PATH`上の`git`が必要です。ネイティブ依存はありません（Node標準の`node:sqlite`を使います）。
-
-### macOS デスクトップアプリ（Rust）
-
-**[macOS版 大トロ 0.1.0 をダウンロード（Apple Silicon、.dmg）](https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg)** · [リリース一覧](https://github.com/karamage/otoro/releases)
-
-.dmg は Developer ID で署名し、Apple の公証を受けています。Node.js ランタイムを同梱しているため、別途必要なのは `git` だけです。
-
-[`desktop/`](desktop/) に Rust（`tao` + `wry` WKWebView、ネイティブバイナリ約 1.2 MB）製の軽量な macOS デスクトップシェルを備えています。起動時に空きポートでローカルの `otoro` サーバーを立ち上げ、ネイティブメニューバー、ワークスペース切替・ランチャー画面、リポジトリ追加／場所変更時のフォルダ選択ダイアログ、JSON 書き出し・SQLite バックアップの保存ダイアログを提供します。
+### macOS アプリのビルド
 
 ```sh
-# 開発モードでデスクトップアプリを起動（Rust 1.85+ / Node.js 22.13+ が必要）
-npm run dev:desktop -- --demo
-
-# dist-desktop/Otoro.app（または .dmg インストーラー）をビルド
-npm run package:macos
-npm run package:macos:dmg
-
-# Node ランタイムを .app 内に同梱して単体起動させる場合
-node scripts/package-macos.mjs --bundle-node --dmg
+scripts/package-macos.sh            # dist-desktop/Otoro.app
+scripts/package-macos.sh --dmg      # .dmg インストーラーも作る
+otoro desktop --demo                # ソースビルド（cargo build --features desktop）からウィンドウを起動
 
 # 配布用ビルド: Developer ID 署名 + 公証
 OTORO_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 OTORO_NOTARY_PROFILE=<notarytool のキーチェーンプロファイル> \
-  node scripts/package-macos.mjs --bundle-node --dmg
+  scripts/package-macos.sh --dmg
 ```
+
+ウィンドウは `tao` + `wry`（WKWebView）製のネイティブシェルで、メニューバー、ワークスペース切替、フォルダ選択ダイアログ、JSON 書き出しと SQLite バックアップの保存ダイアログを備えています。ワークスペースは同じプロセスの中で、空いている localhost のポートから配信します。
 
 ## できること
 
@@ -254,14 +267,14 @@ otoro mcp                          stdio で MCP サーバーを起動
 ## 開発
 
 ```sh
-npm install
-npm run dev            # API サーバー（:4649、./.otoro を使用）
-npm run dev:web        # ホットリロードつきの Vite 開発サーバー（API へプロキシ）
-npm test               # 受け入れテストと単体テスト
-npm run typecheck
+npm ci && npm run build      # Web IDE → dist/web（コンパイル時にバイナリへ埋め込みます）
+cargo run -p otoro -- serve  # API と IDE（:4649、./.otoro を使用）
+npm run dev                  # ホットリロードつきの Vite 開発サーバー（API へプロキシ）
+cargo test --workspace       # 受け入れテストと単体テスト
+cargo clippy --workspace --all-targets && cargo fmt --all
 ```
 
-解析エンジンは`src/core`（UIに依存しません）、HTTP APIは`src/server`、CLIは`src/cli`、MCPサーバーは`src/mcp`、ReactのUIは`web/`にあります。
+Cargo ワークスペースは4つのクレートからなります。解析エンジンは`crates/otoro-core`（UIやネットワークのコードを持ちません）、ローカルHTTP APIは`crates/otoro-server`、MCPサーバーは`crates/otoro-mcp`、`otoro`バイナリ（CLIとデスクトップウィンドウ）は`crates/otoro`です。ReactのUIは`web/`にあります。TypeScriptの構文解析には[oxc](https://oxc.rs)を使っています。
 
 ## 名前の由来
 
