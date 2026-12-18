@@ -6,9 +6,7 @@ export function WelcomeView({ onAdd, compact }: { onAdd: () => void; compact?: b
   const t = useT();
   return (
     <div className="welcome">
-      <div style={{ width: 56, height: 56 }}>
-        <Logo />
-      </div>
+      <Logo size={64} />
       <h1>{t("welcome.title")}</h1>
       <p>{t("welcome.body")}</p>
       {!compact && (
@@ -24,7 +22,7 @@ export function WelcomeView({ onAdd, compact }: { onAdd: () => void; compact?: b
             </button>
           </div>
           <p className="mute small" style={{ marginTop: 24 }}>
-            {t("welcome.demo")} <code className="code">npx otoro demo</code>
+            {t("welcome.demo")} <code className="code">otoro demo</code>
           </p>
         </>
       )}

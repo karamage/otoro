@@ -22,9 +22,9 @@ import { UnresolvedView } from "./views/UnresolvedView";
 import { HistoryView } from "./views/HistoryView";
 import { WelcomeView } from "./views/WelcomeView";
 
-export function Logo() {
+export function Logo({ size }: { size?: number }) {
   return (
-    <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden>
+    <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden style={size ? { width: size, height: size } : undefined}>
       <path d="M8 38c6-15 40-19 46-6 2 5-3 10-12 12-11 2-28 3-34-6z" fill="#F2A0A6" />
       <path d="M15 36c8-4 20-6 31-5M17 41c9-2 18-3 28-3" stroke="#FBE3E5" strokeWidth="2.6" fill="none" strokeLinecap="round" />
       <rect x="10" y="45" width="44" height="9" rx="4.5" fill="#ECE7DE" />

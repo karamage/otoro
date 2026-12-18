@@ -100,10 +100,12 @@ export function RepoMapView({ tab }: { tab: Tab }) {
         data: { ...e, fromName: name(e.from), toName: name(e.to) },
       } satisfies Edge;
     });
+    // Shared concepts have no direction: draw them left to right so they never loop around a node.
+    const leftFirst = (a: string, b: string) => ((positions[a]?.x ?? 0) <= (positions[b]?.x ?? 0) ? [a, b] : [b, a]);
     const shared = data.shared.map((s) => ({
       id: s.id,
-      source: s.a,
-      target: s.b,
+      source: leftFirst(s.a, s.b)[0],
+      target: leftFirst(s.a, s.b)[1],
       label: s.concepts.map((c) => c.name).slice(0, 3).join("、") + (s.concepts.length > 3 ? ` +${s.concepts.length - 3}` : ""),
       labelStyle: { fontFamily: "var(--f-word)", fill: "#f2a0a6" },
       labelBgPadding: [6, 3] as [number, number],
@@ -112,7 +114,7 @@ export function RepoMapView({ tab }: { tab: Tab }) {
       data: { shared: true },
     }));
     return [...comm, ...shared];
-  }, [data, sel, t]);
+  }, [data, sel, t, positions]);
 
   if (data && data.repos.length === 0) return <div className="view empty">{t("map.empty")}</div>;
 
@@ -133,7 +135,7 @@ export function RepoMapView({ tab }: { tab: Tab }) {
       >
         <Background color="#253047" gap={22} size={1.2} />
         <Controls showInteractive={false} position="bottom-right" />
-        <AutoFit layoutKey={positions} padding="64px" maxZoom={1.15} />
+        <AutoFit layoutKey={positions} padding="56px" maxZoom={1.3} />
       </ReactFlow>
       )}
       <div className="legend">

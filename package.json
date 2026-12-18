@@ -2,8 +2,28 @@
   "name": "otoro",
   "version": "0.1.0",
   "description": "大トロ — A domain-ontology IDE that extracts business concepts, rules and cross-repository links from your code, and keeps human-reviewed definitions alive across re-analysis.",
-  "type": "module",
+  "keywords": [
+    "ontology",
+    "domain-driven-design",
+    "ddd",
+    "knowledge-graph",
+    "code-analysis",
+    "microservices",
+    "ide",
+    "typescript",
+    "mcp",
+    "impact-analysis"
+  ],
+  "homepage": "https://github.com/karamage/otoro#readme",
+  "bugs": {
+    "url": "https://github.com/karamage/otoro/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karamage/otoro.git"
+  },
   "license": "MIT",
+  "type": "module",
   "bin": {
     "otoro": "bin/otoro.js"
   },
@@ -21,25 +41,14 @@
     "build": "npm run build:core && npm run build:web",
     "build:core": "tsc -p tsconfig.build.json",
     "build:web": "vite build web",
-    "dev": "node bin/otoro.js serve --dev",
+    "dev": "node bin/otoro.js serve --no-open",
     "dev:web": "vite web",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "demo": "node bin/otoro.js demo"
+    "demo": "node bin/otoro.js demo",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "keywords": [
-    "ontology",
-    "domain-driven-design",
-    "ddd",
-    "knowledge-graph",
-    "code-analysis",
-    "microservices",
-    "ide",
-    "typescript",
-    "mcp",
-    "impact-analysis"
-  ],
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
     "commander": "^15.1.0",
