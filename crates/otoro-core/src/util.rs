@@ -267,3 +267,12 @@ mod tests {
         assert_eq!(trim_dir(".env"), ".env");
     }
 }
+
+/// Serialize an f64 the way JSON.stringify prints a JS number (no ".0" on integers).
+pub fn ser_js_f64<S: serde::Serializer>(x: &f64, s: S) -> std::result::Result<S::Ok, S::Error> {
+    if x.fract() == 0.0 && x.abs() < 1e15 {
+        s.serialize_i64(*x as i64)
+    } else {
+        s.serialize_f64(*x)
+    }
+}

@@ -8,7 +8,7 @@ use rusqlite::types::{Value as SqlValue, ValueRef};
 use rusqlite::{Connection, ToSql};
 use serde_json::Value;
 use std::cell::Cell;
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 const MIGRATION_V1: &str = r#"
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -274,9 +274,24 @@ const MIGRATIONS: [&str; 1] = [MIGRATION_V1];
 
 /// One result row, keyed by column name.
 #[derive(Debug, Clone, Default)]
-pub struct Row(HashMap<String, SqlValue>);
+pub struct Row(IndexMap<String, SqlValue>);
 
 impl Row {
+    /// The row as a JSON object with its columns in select order, like a node:sqlite row.
+    pub fn to_value(&self) -> Value {
+        let mut m = serde_json::Map::new();
+        for (k, v) in self.0.iter() {
+            let j = match v {
+                SqlValue::Null => Value::Null,
+                SqlValue::Integer(i) => Value::from(*i),
+                SqlValue::Real(f) => serde_json::Number::from_f64(*f).map(Value::Number).unwrap_or(Value::Null),
+                SqlValue::Text(t) => Value::String(t.clone()),
+                SqlValue::Blob(b) => Value::String(String::from_utf8_lossy(b).into_owned()),
+            };
+            m.insert(k.clone(), j);
+        }
+        Value::Object(m)
+    }
     pub fn raw(&self, col: &str) -> Option<&SqlValue> {
         self.0.get(col)
     }
@@ -391,7 +406,7 @@ impl Store {
         let mut rows = st.query(params)?;
         let mut out = Vec::new();
         while let Some(r) = rows.next()? {
-            let mut m = HashMap::with_capacity(names.len());
+            let mut m = IndexMap::with_capacity(names.len());
             for (i, n) in names.iter().enumerate() {
                 let v = match r.get_ref(i)? {
                     ValueRef::Null => SqlValue::Null,
