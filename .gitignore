@@ -10,3 +10,4 @@ desktop/target/
 .DS_Store
 coverage/
 /tmp/
+/target/
