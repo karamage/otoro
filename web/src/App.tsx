@@ -1,6 +1,7 @@
-import { useContext, useEffect, useId, useState } from "react";
-import { ArrowLeft, ArrowRight, Columns2, Download, Languages, PanelRight, Play, Plus, Search, Square, X } from "lucide-react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronDown, Columns2, Download, FolderOpen, FolderPlus, Languages, PanelRight, Play, Plus, Search, Sparkles, Square, X } from "lucide-react";
 import { api, useApi, useServerEvents } from "./api";
+import { isDesktop, isMacDesktop, openWorkspace, saveDownload, startWindowDrag, toggleWindowZoom } from "./desktop";
 import { LocaleContext, useT } from "./i18n";
 import { useWorkbench, type Tab } from "./store";
 import type { Info, RepoWithServices, Progress, AnalysisResult, ReviewData } from "./types";
@@ -9,7 +10,7 @@ import { Inspector } from "./components/Inspector";
 import { BottomPanel } from "./components/BottomPanel";
 import { Palette } from "./components/Palette";
 import { AddRepoDialog } from "./components/AddRepoDialog";
-import { useAction } from "./components/common";
+import { useAction, useToast } from "./components/common";
 import { RepoMapView } from "./views/RepoMapView";
 import { DomainModelView } from "./views/DomainModelView";
 import { ConceptView } from "./views/ConceptView";
@@ -113,11 +114,14 @@ export function App() {
   const wb = useWorkbench();
   const { state, dispatch } = wb;
   const run = useAction();
+  const toast = useToast();
   const { data: info } = useApi<Info>("/api/info");
   const { data: repos } = useApi<RepoWithServices[]>("/api/repos");
   const { data: review } = useApi<ReviewData>("/api/review");
   const [palette, setPalette] = useState(false);
   const [addRepo, setAddRepo] = useState(false);
+  const [wsMenu, setWsMenu] = useState(false);
+  const wsMenuRef = useRef<HTMLDivElement>(null);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<Record<string, Progress>>({});
   const [results, setResults] = useState<AnalysisResult[]>([]);
@@ -168,18 +172,83 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [dispatch]);
 
+  const exportFile = async (urlPath: string, filename: string) => {
+    if (!isDesktop()) return;
+    const saved = await saveDownload(urlPath, filename);
+    if (saved) toast("ok", t("desktop.saved"));
+  };
+
+  useEffect(() => {
+    if (!wsMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (wsMenuRef.current && !wsMenuRef.current.contains(e.target as Node)) setWsMenu(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [wsMenu]);
+
   const analyze = (repoIds?: string[]) => run(() => api.post("/api/analyze", { repoIds }));
   const hasRepos = (repos?.length ?? 0) > 0;
 
+  useEffect(() => {
+    if (!isDesktop()) return;
+    const onMenu = (e: Event) => {
+      const action = (e as CustomEvent<{ action?: string }>).detail?.action;
+      if (action === "add-repo") setAddRepo(true);
+      else if (action === "palette") setPalette(true);
+      else if (action === "export") void exportFile("/api/export", "otoro-ontology.json");
+      else if (action === "backup") void exportFile("/api/backup", "otoro-backup.db");
+      else if (action === "analyze") void api.post("/api/analyze", {});
+      else if (action === "toggle-split") dispatch({ type: "toggleSplit" });
+      else if (action === "toggle-inspector") dispatch({ type: "inspector" });
+      else if (action === "toggle-panel") dispatch({ type: "panel" });
+    };
+    window.addEventListener("otoro:menu", onMenu);
+    return () => window.removeEventListener("otoro:menu", onMenu);
+  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onTopbarMouseDown = (e: React.MouseEvent<HTMLElement>) => {
+    if (!isMacDesktop() || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a, input, select, textarea, .ws-menu")) return;
+    if (e.detail === 2) toggleWindowZoom();
+    else startWindowDrag();
+  };
+
   return (
     <div className="shell">
-      <header className="topbar">
+      <header className="topbar" onMouseDown={onTopbarMouseDown}>
         <div className="brand">
           <Logo />
           <span className="brand-name">大トロ</span>
-          <span className="brand-ws ellipsis" title={info?.dir}>
-            {info?.name}
-          </span>
+          {isDesktop() ? (
+            <div className="ws-switcher" ref={wsMenuRef}>
+              <button type="button" className="brand-ws-btn" title={info?.dir ?? t("desktop.switchWorkspace")} onClick={() => setWsMenu((v) => !v)}>
+                <span className="ellipsis">{info?.name ?? "…"}</span>
+                <ChevronDown size={13} />
+              </button>
+              {wsMenu && (
+                <div className="ws-menu" role="menu">
+                  <div className="ws-menu-path code ellipsis" title={info?.dir}>
+                    {info?.dir}
+                  </div>
+                  <button type="button" className="ws-menu-item" onClick={() => { setWsMenu(false); void openWorkspace("open"); }}>
+                    <FolderOpen size={14} /> {t("desktop.openWorkspace")}
+                  </button>
+                  <button type="button" className="ws-menu-item" onClick={() => { setWsMenu(false); void openWorkspace("create"); }}>
+                    <FolderPlus size={14} /> {t("desktop.newWorkspace")}
+                  </button>
+                  <button type="button" className="ws-menu-item" onClick={() => { setWsMenu(false); void openWorkspace("demo"); }}>
+                    <Sparkles size={14} /> {t("desktop.openDemo")}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <span className="brand-ws ellipsis" title={info?.dir}>
+              {info?.name}
+            </span>
+          )}
         </div>
         <div className="nav-buttons">
           <button className="btn ghost icon" title={`${t("app.back")} (Alt+←)`} disabled={state.cursor <= 0} onClick={() => dispatch({ type: "back" })}>
@@ -209,9 +278,15 @@ export function App() {
           <button className="btn icon" title={t("app.addRepo")} onClick={() => setAddRepo(true)}>
             <Plus size={16} />
           </button>
-          <a className="btn icon" title={t("app.export")} href="/api/export" download>
-            <Download size={15} />
-          </a>
+          {isDesktop() ? (
+            <button type="button" className="btn icon" title={t("app.export")} onClick={() => void exportFile("/api/export", "otoro-ontology.json")}>
+              <Download size={15} />
+            </button>
+          ) : (
+            <a className="btn icon" title={t("app.export")} href="/api/export" download>
+              <Download size={15} />
+            </a>
+          )}
           <button className="btn ghost icon" title={t("app.lang")} onClick={() => setLocale(locale === "ja" ? "en" : "ja")}>
             <Languages size={16} />
           </button>

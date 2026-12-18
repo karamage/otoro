@@ -255,6 +255,7 @@ export function startServer(ws: Workspace, opts: ServeOptions = {}) {
         close: () =>
           new Promise<void>((r) => {
             for (const c of clients) c.end();
+            server.closeAllConnections?.();
             server.close(() => r());
           }),
       });

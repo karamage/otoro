@@ -1,4 +1,5 @@
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
+import { isDesktop, openWorkspace } from "../desktop";
 import { useT } from "../i18n";
 import { Logo } from "../App";
 
@@ -20,10 +21,17 @@ export function WelcomeView({ onAdd, compact }: { onAdd: () => void; compact?: b
             <button className="btn primary" onClick={onAdd}>
               <Plus size={14} /> {t("app.addRepo")}
             </button>
+            {isDesktop() && (
+              <button className="btn" onClick={() => openWorkspace("demo")}>
+                <Sparkles size={14} /> {t("desktop.openDemo")}
+              </button>
+            )}
           </div>
-          <p className="mute small" style={{ marginTop: 24 }}>
-            {t("welcome.demo")} <code className="code">otoro demo</code>
-          </p>
+          {!isDesktop() && (
+            <p className="mute small" style={{ marginTop: 24 }}>
+              {t("welcome.demo")} <code className="code">otoro demo</code>
+            </p>
+          )}
         </>
       )}
     </div>

@@ -68,6 +68,22 @@ otoro                                       # opens http://127.0.0.1:4649
 
 Requires **Node.js 22.13 or later** and `git` on your `PATH`. Zero native dependencies (Otoro uses Node's built-in `node:sqlite`).
 
+### macOS desktop app (Rust)
+
+Otoro also ships a lightweight native macOS desktop shell built with Rust (`tao` + `wry` WKWebView, ~1.2 MB native binary) in [`desktop/`](desktop/). It starts the local Otoro backend on an ephemeral localhost port and adds a native menu bar, workspace switcher, folder picker dialogs for adding/relocating repositories, and native Save dialogs for JSON export and SQLite backups.
+
+```sh
+# Run in development mode (requires Rust 1.85+ and Node.js 22.13+)
+npm run dev:desktop -- --demo
+
+# Build dist-desktop/Otoro.app (or a .dmg installer)
+npm run package:macos
+npm run package:macos:dmg
+
+# Optional: embed the local Node binary inside Otoro.app for standalone distribution
+node scripts/package-macos.mjs --bundle-node --dmg
+```
+
 ## What you get
 
 ### Cross-repository service map

@@ -70,7 +70,25 @@ async function openBrowser(url: string) {
 }
 
 async function serve(ws: Workspace, opts: { port: string; host: string; open: boolean }) {
-  const { url } = await startServer(ws, { port: Number(opts.port), host: opts.host });
+  const { url, close } = await startServer(ws, { port: Number(opts.port), host: opts.host });
+  let stopping = false;
+  const shutdown = () => {
+    if (stopping) return;
+    stopping = true;
+    close().finally(() => {
+      try {
+        ws.close();
+      } catch {
+        /* ignore */
+      }
+      process.exit(0);
+    });
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
+  if (process.env.OTORO_DESKTOP === "1") {
+    console.log(`OTORO_READY=${JSON.stringify({ url, workspace: ws.dir, name: ws.info().name })}`);
+  }
   console.log(`\n  ${c.otoro("大トロ")} ${c.dim("Otoro " + pkg.version)}\n`);
   console.log(`  ${c.bold("IDE")}        ${c.cyan(url)}`);
   console.log(`  ${c.bold("Workspace")}  ${ws.dir}`);
@@ -380,15 +398,16 @@ export function buildProgram(): Command {
     .option("-p, --port <port>", "port", "4649")
     .addOption(new Option("--host <host>", "interface to bind").default("127.0.0.1"))
     .option("--no-open", "do not open a browser")
+    .option("--create", "create the workspace if it does not exist yet")
     .action(async (opts, cmd) => {
       const dir = workspaceDir(cmd.optsWithGlobals());
-      if (!existsSync(join(dir, DB_FILE))) {
+      if (!opts.create && !existsSync(join(dir, DB_FILE))) {
         console.log(c.yellow(`No workspace at ${dir}.`));
         console.log(`Try the demo: ${c.bold("npx otoro demo")}  ·  or create one: ${c.bold("otoro init")}`);
         process.exitCode = 1;
         return;
       }
-      await serve(Workspace.open(dir), opts);
+      await serve(Workspace.open(dir, { create: !!opts.create }), opts);
     });
 
   program

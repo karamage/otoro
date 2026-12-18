@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { FolderSearch, Play, Plus, Trash2 } from "lucide-react";
+import { FolderOpen, FolderSearch, Play, Plus, Trash2 } from "lucide-react";
 import { api, useApi } from "../api";
+import { isDesktop, pickDirectory } from "../desktop";
 import { useT } from "../i18n";
 import { useWorkbench, type Tab } from "../store";
 import type { RepoWithServices, Service } from "../types";
@@ -57,7 +58,19 @@ export function RepoView({ tab }: { tab: Tab }) {
         <div className="notice warn" style={{ marginTop: 10 }}>
           {t("repo.unreachable")}
           <div className="row" style={{ marginTop: 6 }}>
-            <input className="input code" placeholder="/new/path" value={relocate} onChange={(e) => setRelocate(e.target.value)} />
+            <input className="input code grow" placeholder="/new/path" value={relocate} onChange={(e) => setRelocate(e.target.value)} />
+            {isDesktop() && (
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  const dir = await pickDirectory(t("act.relocate"));
+                  if (dir) setRelocate(dir);
+                }}
+              >
+                <FolderOpen size={14} /> {t("desktop.browse")}
+              </button>
+            )}
             <button className="btn" disabled={!relocate} onClick={() => run(() => api.post(`/api/repos/${id}/relocate`, { path: relocate }), "✓")}>
               {t("act.relocate")}
             </button>

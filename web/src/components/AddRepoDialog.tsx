@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { FolderOpen } from "lucide-react";
 import { api } from "../api";
+import { isDesktop, pickDirectory } from "../desktop";
 import { pickLang, useLocale, useT } from "../i18n";
 import { useWorkbench } from "../store";
 import type { Repo } from "../types";
@@ -54,7 +56,21 @@ export function AddRepoDialog({ onClose }: { onClose: () => void }) {
           <span>
             {t("repo.path")} <span className="mute">({t("common.required")})</span>
           </span>
-          <input className="input code" autoFocus required value={form.path} onChange={set("path")} placeholder="/Users/you/src/orders" />
+          <div className="row">
+            <input className="input code grow" autoFocus required value={form.path} onChange={set("path")} placeholder="/Users/you/src/orders" />
+            {isDesktop() && (
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  const dir = await pickDirectory(t("app.addRepo"));
+                  if (dir) setForm((f) => ({ ...f, path: dir }));
+                }}
+              >
+                <FolderOpen size={14} /> {t("desktop.browse")}
+              </button>
+            )}
+          </div>
         </label>
         <div className="row" style={{ alignItems: "flex-start" }}>
           <label className="field grow">

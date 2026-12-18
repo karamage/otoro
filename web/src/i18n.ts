@@ -198,6 +198,12 @@ const ja = {
   "map.rules": "ルール",
   "map.unresolved": "未解決",
   "impact.summary": "{r} リポジトリの {n} 箇所に影響",
+  "desktop.browse": "参照…",
+  "desktop.openWorkspace": "ワークスペースを開く…",
+  "desktop.newWorkspace": "新しいワークスペース…",
+  "desktop.openDemo": "デモワークスペースを開く",
+  "desktop.switchWorkspace": "ワークスペースを切り替え",
+  "desktop.saved": "保存しました",
 };
 
 const en: Record<keyof typeof ja, string> = {
@@ -396,6 +402,12 @@ const en: Record<keyof typeof ja, string> = {
   "map.rules": "rules",
   "map.unresolved": "unresolved",
   "impact.summary": "{n} places in {r} repositories",
+  "desktop.browse": "Browse…",
+  "desktop.openWorkspace": "Open workspace…",
+  "desktop.newWorkspace": "New workspace…",
+  "desktop.openDemo": "Open demo workspace",
+  "desktop.switchWorkspace": "Switch workspace",
+  "desktop.saved": "Saved",
 };
 
 export type MsgKey = keyof typeof ja;

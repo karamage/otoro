@@ -60,6 +60,22 @@ otoro                                       # http://127.0.0.1:4649 が開きま
 
 **Node.js 22.13以上**と、`PATH`上の`git`が必要です。ネイティブ依存はありません（Node標準の`node:sqlite`を使います）。
 
+### macOS デスクトップアプリ（Rust）
+
+[`desktop/`](desktop/) に Rust（`tao` + `wry` WKWebView、ネイティブバイナリ約 1.2 MB）製の軽量な macOS デスクトップシェルを備えています。起動時に空きポートでローカルの `otoro` サーバーを立ち上げ、ネイティブメニューバー、ワークスペース切替・ランチャー画面、リポジトリ追加／場所変更時のフォルダ選択ダイアログ、JSON 書き出し・SQLite バックアップの保存ダイアログを提供します。
+
+```sh
+# 開発モードでデスクトップアプリを起動（Rust 1.85+ / Node.js 22.13+ が必要）
+npm run dev:desktop -- --demo
+
+# dist-desktop/Otoro.app（または .dmg インストーラー）をビルド
+npm run package:macos
+npm run package:macos:dmg
+
+# Node ランタイムを .app 内に同梱して単体起動させる場合
+node scripts/package-macos.mjs --bundle-node --dmg
+```
+
 ## できること
 
 ### リポジトリ同士のつながりを地図にする

@@ -79,10 +79,32 @@ a { color: var(--sora); }
   display: flex; align-items: center; gap: 12px; padding: 0 12px;
   background: var(--ai-0); border-bottom: 1px solid var(--line-soft);
 }
+html.otoro-desktop-macos .topbar {
+  padding-left: 78px;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand-mark { width: 24px; height: 24px; }
 .brand-name { font-family: var(--f-word); font-size: 16px; font-weight: 600; letter-spacing: 0.04em; }
 .brand-ws { color: var(--mute); font-size: 12px; max-width: 220px; }
+.ws-switcher { position: relative; }
+.brand-ws-btn {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 220px; height: 26px; padding: 0 8px;
+  border-radius: var(--r-s); border: 1px solid transparent; background: transparent; color: var(--mute); font-size: 12px; cursor: pointer;
+}
+.brand-ws-btn:hover { background: var(--ai-2); border-color: var(--line-soft); color: var(--shari); }
+.ws-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 240px; padding: 6px;
+  border-radius: var(--r-m); background: var(--ai-2); border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48); z-index: 60; display: flex; flex-direction: column; gap: 2px;
+}
+.ws-menu-path { padding: 4px 8px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); color: var(--mute); font-size: 11px; max-width: 280px; }
+.ws-menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--r-s);
+  background: transparent; color: var(--shari); text-align: left; cursor: pointer; font-size: 12px;
+}
+.ws-menu-item:hover { background: var(--ai-3); }
 .nav-buttons { display: flex; gap: 2px; }
 
 .searchbox {
