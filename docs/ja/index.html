@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>大トロ (Otoro) — TypeScript 向けドメインオントロジー IDE &amp; MCP サーバー</title>
+  <meta name="description" content="TypeScriptの複数リポジトリから業務概念・業務ルール・サービス間のつながりを抽出し、人の判断と根拠を残すローカル完結型ドメインオントロジーIDE &amp; MCPサーバー。マイクロサービスの影響範囲調査やDDDのユビキタス言語運用に。" />
+  <meta name="keywords" content="大トロ, Otoro, ドメインオントロジー IDE, ドメイン駆動設計, DDD ツール, TypeScript 静的解析, マイクロサービス 影響範囲調査, 複数リポジトリ 依存関係 可視化, 業務ルール 抽出, ユビキタス言語, ナレッジグラフ, MCP サーバー, Claude Code MCP, Cursor MCP, ローカル完結" />
+  <meta name="author" content="karamage" />
+  <meta name="theme-color" content="#0e131d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+
+  <link rel="canonical" href="https://karamage.github.io/otoro/ja/" />
+  <link rel="alternate" hreflang="ja" href="https://karamage.github.io/otoro/ja/" />
+  <link rel="alternate" hreflang="en" href="https://karamage.github.io/otoro/" />
+  <link rel="alternate" hreflang="x-default" href="https://karamage.github.io/otoro/" />
+
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../images/icon-512.png" type="image/png" sizes="512x512" />
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" sizes="180x180" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="大トロ Otoro" />
+  <meta property="og:title" content="大トロ (Otoro) — TypeScript 向けドメインオントロジー IDE &amp; MCP サーバー" />
+  <meta property="og:description" content="コードに埋もれた業務知識を、たどれる形に。TypeScriptサービス群から業務概念・ルール・リポジトリ間のつながりを抽出し、再解析しても人の定義を失わないローカルIDE。" />
+  <meta property="og:url" content="https://karamage.github.io/otoro/ja/" />
+  <meta property="og:image" content="https://karamage.github.io/otoro/images/og-ja.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="大トロ (Otoro) のドメインモデル画面。業務概念を業務領域ごとに可視化し、根拠となるコードと定義を表示" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="大トロ (Otoro) — TypeScript 向けドメインオントロジー IDE &amp; MCP サーバー" />
+  <meta name="twitter:description" content="コードに埋もれた業務知識を、たどれる形に。ローカル完結のドメインオントロジーIDE &amp; MCPサーバー。" />
+  <meta name="twitter:image" content="https://karamage.github.io/otoro/images/og-ja.png" />
+
+  <link rel="stylesheet" href="../styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "大トロ Otoro",
+        "url": "https://karamage.github.io/otoro/ja/",
+        "inLanguage": "ja"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "大トロ (Otoro)",
+        "alternateName": "Otoro",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "ドメインオントロジー IDE, 静的コード解析, MCP サーバー",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "0.1.0",
+        "softwareRequirements": "Node.js >= 22.13, git",
+        "programmingLanguage": "TypeScript",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://karamage.github.io/otoro/ja/",
+        "downloadUrl": "https://github.com/karamage/otoro",
+        "codeRepository": "https://github.com/karamage/otoro",
+        "image": "https://karamage.github.io/otoro/images/og-ja.png",
+        "screenshot": [
+          "https://karamage.github.io/otoro/images/ja-model.png",
+          "https://karamage.github.io/otoro/images/ja-map.png",
+          "https://karamage.github.io/otoro/images/ja-impact.png",
+          "https://karamage.github.io/otoro/images/ja-concept.png",
+          "https://karamage.github.io/otoro/images/ja-review.png"
+        ],
+        "description": "TypeScriptのサービス群から業務概念・業務ルール・リポジトリ間のHTTPおよびイベント契約を静的抽出し、人が承認した定義と根拠を再解析後も維持するローカル完結型のドメインオントロジーIDE & MCPサーバー。",
+        "featureList": [
+          "Gitオブジェクトを直接読む静的抽出（チェックアウト・ビルド・実行なし）",
+          "リポジトリ間のHTTPルートおよびイベントトピック契約の照合",
+          "ファイルと行番号の根拠つき横断影響範囲調査",
+          "人の判断を保持し、コード変更時のみ要再確認として検出",
+          "Claude CodeやCursorなどのコーディングエージェント向けMCPサーバー",
+          "テレメトリなし・ローカルSQLiteワークスペース完結"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "LLMのAPIキーやクラウドへのコード送信は必要ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不要です。大トロはTypeScript Compiler APIを使った決定的な静的解析を手元のマシンだけで実行し、結果をローカルのSQLiteに保存します。解析中に外部へ通信せず、テレメトリも送信しません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "リポジトリを再解析すると、人が書いた業務定義は上書きされますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "上書きされません。出自（直接抽出・推定・手動）、判断（候補・承認済み・却下）、鮮度（有効・要再確認）を分けて管理しているためです。行が移動しただけなら根拠が追従し、根拠のコードが変わった場合のみ変更前後のコードを並べて要再確認にします。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Claude CodeやCursorなどのAIコーディングエージェントとはどう連携しますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "otoro mcpコマンドでstdioのMCPサーバーを起動できます。エージェントはコードを編集する前に、業務用語の意味、適用される業務ルール、ファイルが担う概念、リポジトリをまたぐ影響範囲を問い合わせられます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "解析対象のリポジトリをチェックアウトしたり実行したりしますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "しません。Gitのフックやfsmonitorを無効化した状態でgit ls-treeとgit cat-fileだけを呼び、Gitオブジェクトを読み取り専用で解析します。依存関係のインストールやビルドも行いません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "どのTypeScriptフレームワークやイベント基盤に対応していますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ExpressやKoa風のルート定義、NestJSの@Controller/@Post、Next.jsのApp RouterおよびPages API、fetch/$fetch/ofetch/axios/kyなどのHTTPクライアント、publish/emit・subscribe/onのイベント契約、if/throwやassert/invariantのガード節、exportされたモデル型を認識します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wikiや通常のコードグラフと何が違いますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Wikiはコードの変更と切り離されているため古くなりやすく、通常のコードグラフは構文上の呼び出しだけを追って業務の意味を持ちません。大トロは人が承認した業務概念と正確なコミット根拠・サービス間契約を結び付け、変更時のずれを自動検出します。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <img src="../images/icon.svg" alt="大トロ アイコン" width="32" height="32" />
+        <span>大トロ <span class="en">Otoro</span></span>
+      </a>
+      <nav class="nav-links" aria-label="メインナビゲーション">
+        <a href="#features">できること</a>
+        <a href="#mcp">MCP連携</a>
+        <a href="#how-it-works">しくみ</a>
+        <a href="#comparison">比較</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="lang-switch" href="../" hreflang="en" lang="en">English</a>
+        <a class="btn sm primary" href="https://github.com/karamage/otoro">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" style="border-top:0">
+      <div class="container hero-grid">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          TypeScript向けローカル完結ドメインオントロジーIDE &amp; MCPサーバー
+        </div>
+        <h1>コードに埋もれた業務知識を、<br /><span class="accent">たどれる形に。</span></h1>
+        <p class="hero-lead">
+          大トロはTypeScriptのサービス群をGitオブジェクトから直接読み取り、業務概念・業務ルール・サービス間のつながりを候補として提案します。
+          チームが承認した定義は、何度再解析しても失われません。
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#quick-start">5サービスのデモを試す</a>
+          <a class="btn" href="https://github.com/karamage/otoro">GitHubを見る</a>
+          <a class="btn" href="#mcp">MCPでエージェント連携</a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="meta-dot pink"></i>完全ローカル・読み取り専用Git解析</span>
+          <span><i class="meta-dot green"></i>人の判断を再解析で上書きしない</span>
+          <span><i class="meta-dot blue"></i>Claude Code / Cursor対応MCPサーバー</span>
+          <span><i class="meta-dot amber"></i>Node.js 22.13以上・標準SQLite</span>
+        </div>
+
+        <div class="shot-frame">
+          <div class="shot-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span>http://127.0.0.1:4649 &mdash; ドメインモデル・業務領域と業務概念の一覧</span>
+          </div>
+          <img
+            src="../images/ja-model.png"
+            alt="大トロのドメインモデル画面。業務概念を業務領域ごとに整理し、定義とコード根拠を右パネルに表示"
+            width="1800"
+            height="1100"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="container">
+        <p class="section-kicker">なぜ作ったか</p>
+        <h2>図は古くなり、Wikiは更新されず、コード検索は文字列しか見つけない</h2>
+        <p class="section-intro">
+          サービスが増えたコードベースでは、「注文確定とは何を指すのか」「どの業務ルールが守っているのか」「変更したらどのサービスに影響するのか」の答えが、
+          ルート定義、ガード節、イベントのトピック、担当者の頭の中に散らばります。大トロはその層の知識を扱う小さなIDEです。
+        </p>
+
+        <div class="pillars">
+          <article class="card">
+            <span class="card-tag pink">01 &middot; 抽出</span>
+            <h3>決定的な静的抽出</h3>
+            <p>HTTPハンドラーからユースケース、ガード節から業務ルール、型からエンティティと値オブジェクト、トピックからドメインイベントとサービス間契約を取り出します。</p>
+          </article>
+          <article class="card">
+            <span class="card-tag green">02 &middot; 判断</span>
+            <h3>人が決めるレビュー体験</h3>
+            <p>承認、改名、日本語・英語の別名追加、重複の統合、不要候補の却下をキーボード中心のレビュー待ち一覧で手早く進められます。</p>
+          </article>
+          <article class="card">
+            <span class="card-tag amber">03 &middot; 記憶</span>
+            <h3>変更時のずれを自動検出</h3>
+            <p>再解析しても人の判断は上書きしません。確定済み定義の根拠コードが変わると「要再確認」になり、変更前後のコードを並べて確認できます。</p>
+          </article>
+          <article class="card">
+            <span class="card-tag blue">04 &middot; 追跡</span>
+            <h3>根拠つき横断影響調査</h3>
+            <p>業務用語から承認済みのつながりをたどり、HTTP呼び出し元とイベント購読先を1ホップごとのファイル・行番号つきで示します。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <p class="section-kicker">できること</p>
+        <h2>リポジトリ境界から1行のガード節まで、根拠でつなぐ</h2>
+        <p class="section-intro">
+          すべての概念・業務ルール・サービス間接続が解析コミットの原文に紐づきます。<code>&#8984;K</code>から日本語・英語の別名、シンボル、HTTPパス、トピックを横断検索できます。
+        </p>
+
+        <div class="feature-stack">
+          <article class="feature-row">
+            <div class="feature-copy">
+              <h3>リポジトリ同士のつながりを地図にする</h3>
+              <p>
+                複数のマイクロサービスやリポジトリ間で交わされるHTTPリクエストとイベント契約を1枚の図に集約します。
+                線の種類がレビュー状態をそのまま表すため、確定済みの依存と確認が必要な箇所が一目で分かります。
+              </p>
+              <ul class="feature-points">
+                <li>実線は承認済み、破線は候補、黄色の点線は要再確認を表示</li>
+                <li>ピンクの点線は同じ業務概念を実装しているリポジトリ同士を接続</li>
+                <li>矢印をクリックすると契約ごとの内訳とコード根拠を確認可能</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="../images/ja-map.png"
+                  alt="大トロのリポジトリマップ画面。5つのサービス間のHTTP呼び出し、イベント購読、共有業務概念を矢印と点線で可視化"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>リポジトリ間のHTTP呼び出し、イベント購読、共有業務概念をまとめたマップ。</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row reverse">
+            <div class="feature-copy">
+              <h3>レビューで説明できる影響範囲調査</h3>
+              <p>
+                「注文確定」や<code>confirmOrder</code>を起点に、承認済みのHTTP呼び出し元・イベント購読先・宣言された依存関係をたどります。
+              </p>
+              <ul class="feature-points">
+                <li>すべての経路に解析コミット時点のファイルパスと行番号を添付</li>
+                <li>未解決・未承認・要再確認の契約が途中にある場合は「影響なし」と断定せず明示的に警告</li>
+                <li>Web IDEだけでなくCLI（<code>otoro impact --json</code>）やMCPからも利用可能</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="../images/ja-impact.png"
+                  alt="大トロの影響範囲調査画面。注文確定から上流のHTTP呼び出し元と下流のイベント購読先をファイルと行番号つきで表示"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>上流の呼び出し元と下流の購読先を根拠つきで一覧化し、未確認箇所も明示。</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-copy">
+              <h3>再解析しても消えない業務定義</h3>
+              <p>
+                概念エディタは人が書いた定義、解析器の提案、根拠となるコードを並べて表示します。
+                すべての変更は誰がなぜ行ったかの履歴とともに残ります。
+              </p>
+              <ul class="feature-points">
+                <li>出自（直接抽出・推定・手動）、判断（候補・承認済み・却下）、鮮度（有効・要再確認）を分離管理</li>
+                <li>空白を無視した構文ハッシュにより、行の移動だけで要再確認になるノイズを防止</li>
+                <li>根拠コードの実質的な変更時は変更前後の断片を並べて比較可能</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="../images/ja-concept.png"
+                  alt="大トロの概念エディタ画面。人が書いた業務定義、解析器の提案、別名、関連ルール、コード根拠を並列表示"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>人の定義と解析器の提案、コード根拠を並べて管理する概念エディタ。</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row reverse">
+            <div class="feature-copy">
+              <h3>推測の山ではなく、優先順位つきのレビュー待ち列</h3>
+              <p>
+                未確認の推測をそのまま用語集に混ぜません。要再確認になった確定項目を先頭に、接続候補、根拠の多い順の概念候補を並べます。
+              </p>
+              <ul class="feature-points">
+                <li>キーボード操作に対応（<code>a</code>で承認、<code>r</code>で却下、<code>Enter</code>で詳細を開く）</li>
+                <li>実行時組み立てのURLや変数トピックなど静的に解決できない参照は<strong>未解決参照</strong>へ理由つきで記録</li>
+                <li>原文・認証情報・絶対パスを含まないスキーマバージョンつきJSONへの書き出しに対応</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="../images/ja-review.png"
+                  alt="大トロのレビュー待ち画面。要再確認の項目を先頭に、接続候補と概念候補をスコア順で一覧表示"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>要再確認を最優先に表示するレビュー待ちキュー。</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp">
+      <div class="container">
+        <p class="section-kicker">コーディングエージェント連携（MCP）</p>
+        <h2>承認済みの業務知識をAIエージェントへそのまま渡す</h2>
+        <p class="section-intro">
+          <code>otoro mcp</code>はModel Context Protocol（stdio）でオントロジーを提供します。
+          Claude CodeやCursorなどのコーディングエージェントはコードを編集する前に、用語の意味、適用される業務ルール、変更の影響範囲を確認できます。
+        </p>
+
+        <div class="two-col">
+          <div>
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>Claude Code</span>
+                <button class="copy-btn" type="button" data-copy="claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro">コピー</button>
+              </div>
+              <pre><code>claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro</code></pre>
+            </div>
+
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>Cursor / Windsurf / 汎用 mcpServers JSON</span>
+                <button class="copy-btn" type="button" data-copy='{
+  "mcpServers": {
+    "otoro": {
+      "command": "otoro",
+      "args": ["mcp", "-w", "/path/to/workspace/.otoro"]
+    }
+  }
+}'>コピー</button>
+              </div>
+              <pre><code>{
+  "mcpServers": {
+    "otoro": {
+      "command": "otoro",
+      "args": ["mcp", "-w", "/path/to/workspace/.otoro"]
+    }
+  }
+}</code></pre>
+            </div>
+            <p style="font-size:14.5px; color:var(--mute);">
+              エージェントは<code>propose_concept</code>や<code>propose_relation</code>で追加提案もできますが、登録されるのは常に「候補」までです。最終承認は人が行います。
+            </p>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>MCPツール</th>
+                  <th>エージェントに返す内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>search_domain</code></td><td>クエリに合う業務用語・別名（日英）・シンボル・HTTPパス・トピック</td></tr>
+                <tr><td><code>get_concept</code></td><td>概念の定義・別名・業務ルール・実装・コード根拠</td></tr>
+                <tr><td><code>code_context</code></td><td>指定ファイルやシンボルが担っている業務概念とルール</td></tr>
+                <tr><td><code>impact</code></td><td>概念やシンボルの呼び出し元・購読先・依存先（根拠つき）</td></tr>
+                <tr><td><code>list_rules</code></td><td>業務ルールの一覧（概念や業務領域で絞り込み可能）</td></tr>
+                <tr><td><code>repository_map</code></td><td>登録リポジトリとその間を結ぶHTTP・イベント契約</td></tr>
+                <tr><td><code>review_queue</code></td><td>要再確認および人の判断を待っている候補一覧</td></tr>
+                <tr><td><code>propose_concept</code> / <code>propose_relation</code></td><td>新しい概念や関係をレビュー候補として提案</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <p class="section-kicker">しくみと安全性</p>
+        <h2>Gitオブジェクトだけを読む静的解析。コードは一切実行しない</h2>
+        <p class="section-intro">
+          TypeScript Compiler APIでファイル単位に事実を抽出し、blob SHAでキャッシュします。
+          契約照合と突き合わせを経て、ローカルのSQLiteワークスペースへ保存します。
+        </p>
+
+        <div class="pipeline" role="list" aria-label="大トロの解析パイプライン">
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 01</span>
+            <h3>Git読み取り</h3>
+            <p><code>ls-tree</code>と<code>cat-file</code>のみ使用。チェックアウト・ビルド・実行はしません。</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 02</span>
+            <h3>AST抽出</h3>
+            <p>副作用のないTypeScript Compiler API抽出をblob SHAごとにキャッシュ。</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 03</span>
+            <h3>リポジトリ結合</h3>
+            <p>importとre-exportを解決し、定数をURLテンプレートやトピックへ畳み込みます。</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 04</span>
+            <h3>契約照合</h3>
+            <p>HTTPのホスト・メソッド・パス、イベントバスのトピックをリポジトリ横断で照合。</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 05</span>
+            <h3>突き合わせ</h3>
+            <p>人の判断を最優先し、根拠コードが変わった確定項目だけ要再確認にします。</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 06</span>
+            <h3>SQLite出力</h3>
+            <p>1つのローカルワークスペースからWeb IDE・CLI・MCP・JSON書き出しを提供。</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>認識するパターン</th>
+                  <th>対応例</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>HTTPルート</td><td>Express / Koa風の<code>router.post("/orders/:id")</code>、NestJSの<code>@Controller</code> + <code>@Post</code>、Next.jsの<code>app/**/route.ts</code>と<code>pages/api</code></td></tr>
+                <tr><td>HTTPリクエスト</td><td><code>fetch</code>、<code>$fetch</code>、<code>ofetch</code>、<code>axios</code>・<code>ky</code>・<code>http</code>クライアント、import定数で組んだURL</td></tr>
+                <tr><td>ドメインイベント</td><td>bus・broker・pubsub系の<code>publish</code> / <code>emit</code>と<code>subscribe</code> / <code>on</code>、ワイルドカードトピック</td></tr>
+                <tr><td>業務ルール</td><td><code>if (条件) throw &hellip;</code>のガード節、<code>assert(&hellip;)</code>、<code>invariant(&hellip;)</code></td></tr>
+                <tr><td>モデルの型</td><td>exportされたクラス・インターフェース・型・enum（識別子があればエンティティ、不変なら値オブジェクト）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="safety-grid" style="grid-template-columns:1fr">
+            <div class="safety-item">
+              <h3>ローカル専用に防御されたサーバー</h3>
+              <p><code>127.0.0.1</code>にのみバインドします。異なる<code>Host</code>ヘッダーの拒否（DNSリバインディング対策）、書き込み時の独自ヘッダー必須化（CSRF対策）、厳格なCSPを備えています。</p>
+            </div>
+            <div class="safety-item">
+              <h3>読み取り専用Gitと秘密情報の自動除外</h3>
+              <p>フック・fsmonitor・プロトコルヘルパーを無効化してGitを呼び出します。<code>.env*</code>、鍵、認証情報、依存パッケージ、1&nbsp;MB超のファイルは既定で除外し、除外理由を一覧表示します。</p>
+            </div>
+            <div class="safety-item">
+              <h3>テレメトリなし・ネイティブ依存なし</h3>
+              <p>解析中に外部へ接続せず、LLMのAPIキーも不要です。Node.js 22.13標準の<code>node:sqlite</code>だけで動作します。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <div class="container">
+        <p class="section-kicker">位置づけ</p>
+        <h2>既存ツールとの違い</h2>
+        <p class="section-intro">
+          コード検索や構文グラフだけでは追えない「人が合意した業務の意味」を、コミット根拠と結び付けて維持します。
+        </p>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>観点</th>
+                <th>Wiki・ドキュメント</th>
+                <th>コード検索</th>
+                <th>一般的なコードグラフ</th>
+                <th class="col-highlight">大トロ Otoro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>業務用語・ユビキタス言語の管理</td>
+                <td>できる（手動）</td>
+                <td>できない（文字列のみ）</td>
+                <td>限定的</td>
+                <td class="col-highlight"><strong>日英対応・人の承認つきで管理</strong></td>
+              </tr>
+              <tr>
+                <td>コミット・行番号への根拠紐づけ</td>
+                <td>なし（陳腐化しやすい）</td>
+                <td>検索時点のみ</td>
+                <td>あり</td>
+                <td class="col-highlight"><strong>blob SHA単位の構文ハッシュで追従</strong></td>
+              </tr>
+              <tr>
+                <td>リポジトリ間のHTTP・イベント契約照合</td>
+                <td>手描きの図</td>
+                <td>手動の正規表現検索</td>
+                <td>単一リポジトリ中心</td>
+                <td class="col-highlight"><strong>HTTPとイベント契約を決定的に照合</strong></td>
+              </tr>
+              <tr>
+                <td>再解析時に人の判断を保持</td>
+                <td>対象外</td>
+                <td>対象外</td>
+                <td>再構築で上書き</td>
+                <td class="col-highlight"><strong>上書きせず変更箇所だけ要再確認へ</strong></td>
+              </tr>
+              <tr>
+                <td>AIコーディングエージェント連携（MCP）</td>
+                <td>未検証の文章</td>
+                <td>ノイズが多い</td>
+                <td>構文情報のみ</td>
+                <td class="col-highlight"><strong>構造化オントロジーをMCPツールで提供</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <p class="section-kicker">よくある質問</p>
+        <h2>FAQ</h2>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>LLMのAPIキーやクラウドへのコード送信は必要ですか？</h3>
+            <p>不要です。大トロはTypeScript Compiler APIを使った決定的な静的解析を手元のマシンだけで実行し、結果をローカルのSQLiteに保存します。解析中に外部へ通信せず、テレメトリも送信しません。</p>
+          </article>
+          <article class="faq-item">
+            <h3>リポジトリを再解析すると、人が書いた業務定義は上書きされますか？</h3>
+            <p>上書きされません。出自（直接抽出・推定・手動）、判断（候補・承認済み・却下）、鮮度（有効・要再確認）を分けて管理しているためです。行が移動しただけなら根拠が追従し、根拠のコードが変わった場合のみ変更前後のコードを並べて要再確認にします。</p>
+          </article>
+          <article class="faq-item">
+            <h3>Claude CodeやCursorなどのAIコーディングエージェントとはどう連携しますか？</h3>
+            <p><code>otoro mcp</code>コマンドでstdioのMCPサーバーを起動できます。エージェントはコードを編集する前に、業務用語の意味、適用される業務ルール、ファイルが担う概念、リポジトリをまたぐ影響範囲を問い合わせられます。</p>
+          </article>
+          <article class="faq-item">
+            <h3>解析対象のリポジトリをチェックアウトしたり実行したりしますか？</h3>
+            <p>しません。Gitのフックやfsmonitorを無効化した状態で<code>git ls-tree</code>と<code>git cat-file</code>だけを呼び、Gitオブジェクトを読み取り専用で解析します。依存関係のインストールやビルドも行いません。</p>
+          </article>
+          <article class="faq-item">
+            <h3>どのTypeScriptフレームワークやイベント基盤に対応していますか？</h3>
+            <p>ExpressやKoa風のルート定義、NestJSの<code>@Controller</code> / <code>@Post</code>、Next.jsのApp RouterおよびPages API、<code>fetch</code> / <code>$fetch</code> / <code>ofetch</code> / <code>axios</code> / <code>ky</code>などのHTTPクライアント、<code>publish</code> / <code>emit</code>・<code>subscribe</code> / <code>on</code>のイベント契約、<code>if/throw</code>や<code>assert</code> / <code>invariant</code>のガード節、exportされたモデル型を認識します。</p>
+          </article>
+          <article class="faq-item">
+            <h3>Wikiや通常のコードグラフと何が違いますか？</h3>
+            <p>Wikiはコードの変更と切り離されているため古くなりやすく、通常のコードグラフは構文上の呼び出しだけを追って業務の意味を持ちません。大トロは人が承認した業務概念と正確なコミット根拠・サービス間契約を結び付け、変更時のずれを自動検出します。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <p class="section-kicker">はじめかた</p>
+            <h2>5サービスのデモを1分で体験</h2>
+            <p style="color:var(--shari-2); margin:0 0 18px;">
+              storefront・orders・payments・warehouse・notificationsの5サービスをローカルに生成して解析し、
+              定義を確定したあとイベントのトピック名を変えて「要再確認」になる流れを確認できます。
+            </p>
+            <p style="color:var(--mute); font-size:14px; margin:0 0 22px;">
+              Node.js 22.13以上と<code>git</code>が必要です。MITライセンス。
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn primary" href="https://github.com/karamage/otoro">GitHubで入手</a>
+              <a class="btn" href="https://github.com/karamage/otoro/blob/main/README.ja.md">日本語READMEを読む</a>
+            </div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-top:0">
+              <div class="code-head">
+                <span>デモを起動する</span>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/karamage/otoro.git
+cd otoro
+npm install
+npm run build
+npm run demo">コピー</button>
+              </div>
+              <pre><code>git clone https://github.com/karamage/otoro.git
+cd otoro
+npm install
+npm run build
+npm run demo</code></pre>
+            </div>
+
+            <div class="code-wrap" style="margin-bottom:0">
+              <div class="code-head">
+                <span>自分のリポジトリで使う</span>
+                <button class="copy-btn" type="button" data-copy="npm install -g .
+otoro init
+otoro add ../storefront ../orders --host https://orders.internal --bus commerce
+otoro analyze
+otoro">コピー</button>
+              </div>
+              <pre><code>npm install -g .
+otoro init
+otoro add ../storefront ../orders --host https://orders.internal --bus commerce
+otoro analyze
+otoro</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>大トロ Otoro</strong> &mdash; コードベースにとっての「大トロ」である業務知識を取り出す。MIT License.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/karamage/otoro">GitHub</a>
+        <a href="https://github.com/karamage/otoro/blob/main/README.ja.md">README (日本語)</a>
+        <a href="https://github.com/karamage/otoro/blob/main/README.md">README (EN)</a>
+        <a href="https://github.com/karamage/otoro/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="../" hreflang="en" lang="en">English Page</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy || "");
+          const orig = btn.textContent;
+          btn.textContent = "コピー済み";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {}
+      });
+    });
+  </script>
+</body>
+</html>

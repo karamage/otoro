@@ -1,1 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#151B28"/><path d="M10 38c6-14 38-18 44-6 2 5-3 10-12 12-11 2-26 3-32-6z" fill="#F2A0A6"/><path d="M16 36c8-4 20-6 30-5M18 41c9-2 18-3 27-3" stroke="#FBE3E5" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="12" y="44" width="40" height="8" rx="4" fill="#ECE7DE"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="otoro-bg" x1="14" y1="4" x2="114" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#24304B"/>
+      <stop offset="48%" stop-color="#151C2D"/>
+      <stop offset="100%" stop-color="#0B0F19"/>
+    </linearGradient>
+    <radialGradient id="otoro-glow" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#F2A0A6" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#F2A0A6" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#F2A0A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="otoro-bevel" x1="6" y1="4" x2="122" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE5E7" stop-opacity="0.38"/>
+      <stop offset="42%" stop-color="#7DB2E8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="otoro-shari" x1="56" y1="64" x2="68" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF6EF"/>
+      <stop offset="56%" stop-color="#EDE7DB"/>
+      <stop offset="86%" stop-color="#D5CCBE"/>
+      <stop offset="100%" stop-color="#C2B8A8"/>
+    </linearGradient>
+    <linearGradient id="otoro-base" x1="20" y1="30" x2="108" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD6DA"/>
+      <stop offset="32%" stop-color="#F7A2AA"/>
+      <stop offset="72%" stop-color="#E47784"/>
+      <stop offset="100%" stop-color="#C45160"/>
+    </linearGradient>
+    <linearGradient id="otoro-sashi" x1="64" y1="32" x2="64" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF9FA" stop-opacity="0.96"/>
+      <stop offset="62%" stop-color="#FEE6E9" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F7CBD0" stop-opacity="0.80"/>
+    </linearGradient>
+    <linearGradient id="otoro-side-shade" x1="64" y1="64" x2="64" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8C2334" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#6B1624" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="otoro-sheen" x1="28" y1="36" x2="92" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="otoro-shari-clip">
+      <path d="M33 72 C33 67, 42 65, 65 65 C88 65, 96 67, 96 72 L94 84 C92.5 91, 82 94.5, 65 94.5 C48 94.5, 37 91, 35 84 Z"/>
+    </clipPath>
+    <clipPath id="otoro-neta-clip">
+      <path d="M16 74 C15 62, 22 49, 36 42 C52 34, 72 32, 91 38 C105 42, 114 53, 114 66 C114 74, 108 80, 99 80 C90 80, 82 77, 74 76 C60 74, 48 75, 36 79 C26 82, 17 81, 16 74 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Indigo counter squircle -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#otoro-bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#otoro-glow)"/>
+
+  <!-- Subtle canvas dot-grid motif -->
+  <g fill="#7DB2E8" opacity="0.10">
+    <circle cx="24" cy="22" r="1.15"/><circle cx="44" cy="22" r="1.15"/><circle cx="64" cy="22" r="1.15"/><circle cx="84" cy="22" r="1.15"/><circle cx="104" cy="22" r="1.15"/>
+    <circle cx="24" cy="106" r="1.15"/><circle cx="44" cy="106" r="1.15"/><circle cx="64" cy="106" r="1.15"/><circle cx="84" cy="106" r="1.15"/><circle cx="104" cy="106" r="1.15"/>
+  </g>
+
+  <!-- Sculpted Edomae Otoro Nigiri -->
+  <g transform="rotate(-9 64 64) translate(0 4)">
+    <!-- Soft grounding shadow -->
+    <ellipse cx="64" cy="95.5" rx="43" ry="6.8" fill="#04070E" opacity="0.78"/>
+
+    <!-- Compact Shari pillow (clipped cleanly for crisp contact shadow) -->
+    <g clip-path="url(#otoro-shari-clip)">
+      <path d="M33 72 C33 67, 42 65, 65 65 C88 65, 96 67, 96 72 L94 84 C92.5 91, 82 94.5, 65 94.5 C48 94.5, 37 91, 35 84 Z" fill="url(#otoro-shari)"/>
+      <!-- Contact shadow cast by overhanging otoro -->
+      <path d="M28 71 C40 76.5, 53 78, 65 78 C77 78, 90 76.5, 100 71 L100 80 C88 85, 76 86.5, 65 86.5 C53 86.5, 41 85, 28 80 Z" fill="#5D484B" opacity="0.30"/>
+      <!-- Warm bounce highlight along shari curve -->
+      <path d="M43 90.5 C53 92.6, 76 92.6, 86 90.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.42"/>
+    </g>
+
+    <!-- Otoro neta body + seamless continuous marbling + 3D side plane shading -->
+    <g clip-path="url(#otoro-neta-clip)">
+      <!-- Lush fatty tuna base -->
+      <path d="M16 74 C15 62, 22 49, 36 42 C52 34, 72 32, 91 38 C105 42, 114 53, 114 66 C114 74, 108 80, 99 80 C90 80, 82 77, 74 76 C60 74, 48 75, 36 79 C26 82, 17 81, 16 74 Z" fill="url(#otoro-base)"/>
+
+      <!-- 4 continuous tapered marbling (sashi) ribbons -->
+      <path d="M24.5 83 C28.5 66, 35 52, 45.5 37 L50.2 36.5 C40.2 51.5, 34.5 65.5, 30.8 83 Z" fill="url(#otoro-sashi)"/>
+      <path d="M43.5 81 C48.5 63, 56 48, 67.5 33 L72.8 33.5 C61.8 48.5, 55 63.5, 50.2 81 Z" fill="url(#otoro-sashi)"/>
+      <path d="M63.5 79.5 C69 63, 77 49, 87.5 35.5 L92.5 37.5 C82.5 50.5, 75.5 64, 70 80 Z" fill="url(#otoro-sashi)"/>
+      <path d="M84 82 C89.5 68, 96.5 56, 104.5 45 L108.8 48.5 C101 59, 95 70.5, 90 82.5 Z" fill="url(#otoro-sashi)" opacity="0.88"/>
+
+      <!-- 3D side-cut plane shadow (creates seamless plane bend over both flesh and marbling!) -->
+      <path d="M12 70 C20 74, 28 74, 37 71 C49 67, 61 66, 74 67.8 C82 69, 90 71.8, 98.5 71.8 C106.5 71.8, 113 68, 116 62 L116 86 L12 86 Z" fill="url(#otoro-side-shade)"/>
+
+      <!-- Glossy fatty crest sheen -->
+      <path d="M29 48 C46 36, 69 33, 93 40 C77 40.5, 55 43, 34 53 Z" fill="url(#otoro-sheen)"/>
+
+      <!-- Crisp top ridge & lower edge subtle reflections -->
+      <path d="M27 72.5 C42 68.5, 57 66.5, 74 68 C86 69.2, 96 72, 104 71.5" stroke="#FFF4F5" stroke-width="1.1" stroke-linecap="round" opacity="0.28"/>
+      <path d="M28 48 C43 37, 65 34, 88 38.5" stroke="#FFF9FA" stroke-width="1.5" stroke-linecap="round" opacity="0.58"/>
+      <path d="M35 77.5 C53 74.5, 73 74.8, 92 78.2" stroke="#F8BEC4" stroke-width="1.1" stroke-linecap="round" opacity="0.34"/>
+    </g>
+  </g>
+
+  <!-- Glass bevel border -->
+  <rect x="2.75" y="2.75" width="122.5" height="122.5" rx="27.25" stroke="url(#otoro-bevel)" stroke-width="1.5"/>
+</svg>

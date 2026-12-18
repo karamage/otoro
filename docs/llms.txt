@@ -1,0 +1,26 @@
+# 大トロ Otoro
+
+> Local-first domain ontology IDE and MCP server for TypeScript repositories. Extracts business concepts, business rules, and cross-repository HTTP/event contracts from Git objects, keeps human-reviewed definitions alive across re-analysis, and serves traceable impact graphs to developers and AI coding agents.
+
+## Key Links
+
+- Homepage (English): https://karamage.github.io/otoro/
+- Homepage (Japanese): https://karamage.github.io/otoro/ja/
+- GitHub Repository: https://github.com/karamage/otoro
+- README (English): https://github.com/karamage/otoro/blob/main/README.md
+- README (Japanese): https://github.com/karamage/otoro/blob/main/README.ja.md
+
+## What Otoro Does
+
+- **Static Extraction from Git Objects**: Reads TypeScript services directly via `git ls-tree` and `git cat-file` using the TypeScript Compiler API. Never checks out, builds, installs, or executes target repositories.
+- **Recognized Patterns**: Express / Koa / NestJS / Next.js HTTP routes; `fetch`, `$fetch`, `ofetch`, `axios`, `ky`, and HTTP client requests; event bus `publish`/`emit` and `subscribe`/`on` contracts; guard-clause business rules (`if (...) throw`, `assert`, `invariant`); exported domain model types (entities, value objects, enums).
+- **Human-in-the-Loop Ontology**: Separates origin (`extracted`, `inferred`, `manual`), decision (`candidate`, `accepted`, `rejected`), and freshness (`valid`, `needs review`). Re-analysis never overwrites human decisions; when underlying code changes, affected concepts or connections are flagged `needs review` with old and new evidence side by side.
+- **Cross-Repository Impact Analysis**: Traces upstream HTTP callers, downstream event subscribers, and declared dependencies from a business term or symbol with file-and-line evidence at the exact analyzed commit. Explicitly warns when unresolved, unreviewed, or stale contracts exist.
+- **MCP Server (`otoro mcp`)**: Exposes the curated ontology over Model Context Protocol (stdio) to coding agents such as Claude Code and Cursor with tools: `search_domain`, `get_concept`, `code_context`, `impact`, `list_rules`, `repository_map`, `review_queue`, `propose_concept`, and `propose_relation`.
+
+## Security & Runtime
+
+- 100% local execution, zero telemetry, no network calls during analysis, no LLM API keys required.
+- Requires Node.js >= 22.13 (uses built-in `node:sqlite`, no native dependencies) and `git`.
+- Web IDE binds strictly to `127.0.0.1` with DNS rebinding protection, CSRF write headers, and strict CSP.
+- License: MIT

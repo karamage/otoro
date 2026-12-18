@@ -1,20 +1,30 @@
 {
   "name": "otoro",
   "version": "0.1.0",
-  "description": "大トロ — A domain-ontology IDE that extracts business concepts, rules and cross-repository links from your code, and keeps human-reviewed definitions alive across re-analysis.",
+  "description": "大トロ (Otoro) — Local-first domain ontology IDE & MCP server for TypeScript microservices. Extract business concepts, rules, and cross-repository impact graphs from Git with human-in-the-loop review.",
   "keywords": [
     "ontology",
+    "domain-ontology",
     "domain-driven-design",
     "ddd",
+    "ubiquitous-language",
     "knowledge-graph",
     "code-analysis",
+    "static-analysis",
     "microservices",
-    "ide",
+    "impact-analysis",
     "typescript",
     "mcp",
-    "impact-analysis"
+    "mcp-server",
+    "model-context-protocol",
+    "claude-code",
+    "cursor",
+    "ai-coding-agents",
+    "local-first",
+    "sqlite",
+    "ide"
   ],
-  "homepage": "https://github.com/karamage/otoro#readme",
+  "homepage": "https://karamage.github.io/otoro/",
   "bugs": {
     "url": "https://github.com/karamage/otoro/issues"
   },

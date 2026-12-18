@@ -1,43 +1,46 @@
 <div align="center">
 
-<img src="web/public/favicon.svg" width="72" alt="" />
+<img src="docs/images/icon.svg" width="96" height="96" alt="Otoro (大トロ) domain ontology IDE icon" />
 
 # 大トロ Otoro
 
-**The domain knowledge buried in your repositories, made traceable.**
+**Local-first domain ontology IDE & MCP server for TypeScript repositories.**
 
-Otoro reads your TypeScript services, proposes the business concepts, rules and cross-service links it finds,
-and keeps the definitions your team confirms alive across every re-analysis.
+Otoro statically reads your TypeScript microservices from Git, proposes the business concepts, business rules,
+and cross-repository HTTP/event links it finds, and keeps the definitions your team confirms alive across every re-analysis.
 
+[![Website](https://img.shields.io/badge/docs-karamage.github.io%2Fotoro-f2a0a6.svg)](https://karamage.github.io/otoro/)
 [![CI](https://github.com/karamage/otoro/actions/workflows/ci.yml/badge.svg)](https://github.com/karamage/otoro/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a9c76e.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.13-7db2e8.svg)
-![Local only](https://img.shields.io/badge/runs-100%25%20local-f2a0a6.svg)
+![MCP](https://img.shields.io/badge/MCP-stdio%20server-b892e0.svg)
+![Local only](https://img.shields.io/badge/runs-100%25%20local-5cc2b5.svg)
 
-[日本語](README.ja.md)
+**[Website](https://karamage.github.io/otoro/)** &middot; **[日本語 README](README.ja.md)** &middot; **[日本語ページ](https://karamage.github.io/otoro/ja/)**
 
-![Domain model: business concepts as wooden tags, grouped by bounded context](docs/images/en-model.png)
+[Quick start](#quick-start) &middot; [Features](#what-you-get) &middot; [MCP for AI agents](#for-coding-agents-mcp) &middot; [How it works](#how-it-works) &middot; [Comparison](#how-otoro-compares) &middot; [FAQ](#faq)
+
+![Otoro domain ontology IDE showing TypeScript domain model concepts grouped by bounded context with live code evidence](docs/images/en-model.png)
 
 </div>
 
-## Why
+## Why Otoro
 
-In a codebase that has grown across several services, the answers to "what does *confirm an order* actually mean,
-which rules guard it, and who breaks if I change it?" are spread across route files, guard clauses, event topics and
-people's heads. Diagrams drift; wikis rot; code search finds strings, not meaning.
+In a codebase that has grown across several services or packages, the answers to *"what does confirm an order actually mean,
+which business rules guard it, and which repositories break if I change it?"* are spread across route files, guard clauses,
+event topics, and people's heads. Architecture diagrams drift, wikis rot, and code search finds strings rather than domain meaning.
 
-Otoro is a small IDE for that layer of knowledge:
+Otoro is a dedicated, local-first **Domain-Driven Design (DDD) and domain ontology IDE** for that layer of knowledge:
 
-- It **extracts** candidates from code: use cases from HTTP handlers and event subscribers, business rules from guard
-  clauses, entities and value objects from types, domain events from topics, and the HTTP and event contracts that
-  connect your repositories.
-- A person **reviews** them. Accept, rename, give a Japanese or English name, merge duplicates, reject noise.
-- It **remembers**. Re-analysis never overwrites a human decision. When the code under a confirmed definition changes,
-  that definition is flagged *needs review* (要再確認) with the old and new evidence side by side.
-- It **answers**: what does this concept reach across repositories, with a file-and-line path for every hop?
+- **Extract**: Statically analyzes TypeScript repositories from Git objects to propose use cases from HTTP handlers and event subscribers,
+  business rules from guard clauses, entities and value objects from exported types, domain events from topics, and the HTTP and event contracts connecting services.
+- **Review**: A person stays in charge. Accept, rename, add English and Japanese aliases (ubiquitous language), merge duplicates, or reject noise.
+- **Remember**: Re-analysis never overwrites a human decision. When the code under a confirmed definition changes,
+  that definition is flagged *needs review* (`要再確認`) with the old and new evidence side by side.
+- **Trace**: Answer what a business concept reaches across repositories, with exact commit, file, and line evidence for every hop — in the Web IDE, CLI, or over MCP.
 
-Everything runs on your machine. Otoro reads Git objects only: it never checks out, builds, installs or runs the code it
-analyzes, and nothing is sent anywhere.
+Everything runs on your machine. Otoro reads Git objects only: it never checks out, installs, builds, or runs the code it analyzes,
+requires no LLM API key, and sends nothing over the network.
 
 ## Quick start
 
@@ -46,95 +49,112 @@ git clone https://github.com/karamage/otoro.git
 cd otoro
 npm install
 npm run build
-npm run demo          # creates five sample services under ~/.otoro/demo and opens the IDE
+npm run demo          # creates five sample TypeScript services under ~/.otoro/demo and opens the IDE
 ```
 
-The demo registers five small services (storefront, orders, payments, warehouse, notifications), analyzes them, accepts
-a few definitions the way a person would, and then renames an event topic in one service so you can see a confirmed
-connection turn into *needs review*.
+The demo registers five small services (`storefront`, `orders`, `payments`, `warehouse`, `notifications`), analyzes them, accepts
+a few definitions the way an engineer would, and then renames an event topic in `orders` so you can see a confirmed
+cross-repository connection turn into *needs review*.
 
-To use the `otoro` command anywhere, install it from the clone with `npm install -g .`. Then, on your own code:
+To use the `otoro` command anywhere, install it globally from the clone with `npm install -g .`. Then run it on your own repositories:
 
 ```sh
-cd ~/work                                   # any directory: the workspace lives in ./.otoro
+cd ~/work                                   # any directory: the SQLite workspace lives in ./.otoro
 otoro init
 otoro add ../storefront ../orders --host https://orders.internal --bus commerce
 otoro analyze
 otoro                                       # opens http://127.0.0.1:4649
 ```
 
-Requires Node.js 22.13 or later and `git` on your `PATH`. There are no native dependencies (Otoro uses `node:sqlite`).
+Requires **Node.js 22.13 or later** and `git` on your `PATH`. Zero native dependencies (Otoro uses Node's built-in `node:sqlite`).
 
 ## What you get
 
-### A map of how your repositories talk
+### Cross-repository service map
 
-![Repository map: arrows count HTTP calls and events between repositories; dotted lines show shared concepts](docs/images/en-map.png)
+![Otoro repository map aggregating HTTP calls, event topics, and shared business concepts across microservices](docs/images/en-map.png)
 
-Each arrow aggregates the HTTP and event contracts between two repositories. Solid lines are confirmed, dashed lines are
+Each edge aggregates the HTTP and event contracts between two repositories. Solid lines are confirmed, dashed lines are
 candidates, amber dotted lines need review, and pink dotted lines connect repositories that implement the same business
-concept. Click an arrow for its contract-by-contract breakdown.
+concept. Click an edge for its contract-by-contract breakdown down to source lines.
 
-### Impact you can defend in a review
+### Cross-repository impact analysis you can defend in review
 
-![Impact analysis: callers upstream and subscribers downstream, each hop with file and line](docs/images/en-impact.png)
+![Otoro impact analysis showing upstream HTTP callers and downstream event subscribers with file and line evidence](docs/images/en-impact.png)
 
-Start from a business term ("注文確定" or `confirmOrder`) and Otoro walks the confirmed graph: callers over HTTP,
-subscribers over events, and declared dependencies, with the evidence for every hop. When something it relies on is
-unresolved, unreviewed or stale, it says so instead of reporting "no impact".
+Start from a business term (`注文確定` or `confirmOrder`) and Otoro walks the confirmed dependency graph: upstream HTTP callers,
+downstream event subscribers, and declared dependencies, with exact file-and-line evidence for every hop. When something it relies on is
+unresolved, unreviewed, or stale, it warns explicitly instead of falsely reporting "no impact".
 
-### Definitions that survive re-analysis
+### Human-reviewed definitions that survive re-analysis
 
-![Concept editor: the person's definition next to the analyzer's proposal and the evidence in code](docs/images/en-concept.png)
+![Otoro concept editor showing human-written domain definition next to analyzer proposal and commit-pinned code evidence](docs/images/en-concept.png)
 
-The concept editor puts what a person wrote next to what the analyzer proposed and the code it came from. Every change
+The concept editor puts what your team wrote next to what the analyzer proposed and the exact code it came from. Every change
 is recorded with who made it and why. Origin (*extracted*, *inferred*, *manual*), decision (*candidate*, *accepted*,
-*rejected*) and freshness (*valid*, *needs review*) are tracked separately, so "the code moved" never silently becomes
+*rejected*), and freshness (*valid*, *needs review*) are tracked independently, so "the code moved" never silently becomes
 "the meaning changed".
 
-### A review queue instead of a wall of guesses
+### A prioritized review queue instead of a wall of guesses
 
-![Review queue: items needing re-review first, then connection and concept candidates with scores](docs/images/en-review.png)
+![Otoro review queue listing stale definitions needing re-review first, followed by connection and concept candidates](docs/images/en-review.png)
 
-Items that need re-review come first, then connection candidates, then concept candidates ranked by how much evidence
-supports them. Keyboard: `a` accepts, `r` rejects, `Enter` opens.
+Items that need re-review come first, then cross-service connection candidates, then concept candidates ranked by supporting evidence.
+Keyboard shortcuts: `a` accepts, `r` rejects, `Enter` opens.
 
-### Also
+### Additional IDE capabilities
 
-- **⌘K search** across business terms, aliases (Japanese kana and kanji, camelCase), symbols, HTTP paths, topics and files.
-- **Code view** at the exact analyzed commit, with the concepts each line supports in the gutter. Otoro never substitutes
-  the current file for a historical one.
-- **Split view, tabs, back and forward**, an inspector for whatever is selected, and a bilingual UI (日本語 / English).
-- **Export** the ontology as schema-versioned JSON with no source text, credentials or absolute paths.
-- **Backup and restore** of the workspace in one file.
+- **⌘K semantic search** across business terms, bilingual aliases (Japanese kana/kanji, English, camelCase), symbols, HTTP paths, event topics, and files.
+- **Commit-pinned code view** at the exact analyzed Git commit, with the concepts each line supports in the gutter. Otoro never substitutes the current working tree for a historical commit.
+- **Split view, tabs, history navigation**, contextual inspector, and bilingual UI (`日本語` / `English`).
+- **Safe JSON export**: schema-versioned ontology JSON with no source text, credentials, or absolute paths.
+- **Single-file backup and restore** of the entire SQLite workspace.
 
 ## For coding agents (MCP)
 
-`otoro mcp` serves the ontology over the Model Context Protocol on stdio, so an agent can ask what a term means, which
-rules apply and what a change would reach before it edits code.
+`otoro mcp` exposes your reviewed domain ontology over the **Model Context Protocol (MCP)** on stdio.
+AI coding agents such as **Claude Code**, **Cursor**, **Windsurf**, and custom MCP clients can check what a domain term means,
+which business rules apply, and what a change would affect across repositories before editing code.
+
+### Claude Code
 
 ```sh
 claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro
 ```
 
+### Cursor, Windsurf, or generic `mcpServers` JSON
+
+```json
+{
+  "mcpServers": {
+    "otoro": {
+      "command": "otoro",
+      "args": ["mcp", "-w", "/path/to/workspace/.otoro"]
+    }
+  }
+}
+```
+
+### Available MCP tools
+
 | Tool | What it answers |
 | --- | --- |
-| `search_domain` | Business terms, aliases, symbols, paths and topics matching a query |
-| `get_concept` | Definition, aliases, rules, implementations and evidence of one concept |
-| `code_context` | Which concepts and rules a file or symbol carries |
-| `impact` | Callers, subscribers and dependents of a concept or symbol, with evidence |
-| `list_rules` | Business rules, optionally for one concept or context |
-| `repository_map` | Repositories and the contracts between them |
-| `review_queue` | What still needs a human decision |
-| `propose_concept`, `propose_relation` | Suggest additions. They arrive as candidates; only a person accepts them |
+| `search_domain` | Business terms, aliases (EN / JA), symbols, HTTP paths, and event topics matching a query |
+| `get_concept` | Definition, aliases, rules, implementations, and source evidence of one concept |
+| `code_context` | Which business concepts and guard rules a file or symbol carries |
+| `impact` | Upstream callers, downstream subscribers, and dependents of a concept or symbol, with evidence |
+| `list_rules` | Business rules, optionally filtered by concept or bounded context |
+| `repository_map` | Registered repositories and the HTTP / event contracts between them |
+| `review_queue` | Stale items and candidates awaiting a human decision |
+| `propose_concept`, `propose_relation` | Suggest additions as reviewable candidates; only a human accepts them |
 
 ## How it works
 
 ```
- Git objects (ls-tree, cat-file)          never checkout, build, install or run
+ Git objects (ls-tree, cat-file)          never checkout, build, install, or run
         │
         ▼
- per-file extraction  ──── cached by blob SHA ───────────  TypeScript compiler API, pure
+ per-file extraction  ──── cached by blob SHA ───────────  TypeScript Compiler API, pure
         │  symbols, calls, routes, requests, publishes, subscribes, guards, constants
         ▼
  repository linking         imports, re-exports, constant folding into URL templates
@@ -152,57 +172,79 @@ claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro
  SQLite workspace  ──▶  Web IDE · CLI · MCP · JSON export
 ```
 
-Each fact keeps its evidence: repository, commit, path, line range and a whitespace-insensitive syntax hash. When a line
-moves, the evidence follows it. When the code under it changes, the owning concept, relation or connection becomes
-*needs review* and the new code is stored next to the old for comparison.
+Each fact keeps its evidence: repository, commit, path, line range, and a whitespace-insensitive syntax hash. When a line
+moves, the evidence follows it. When the code under it changes, the owning concept, relation, or connection becomes
+*needs review* and the new code is stored next to the old for side-by-side comparison.
 
 ### What the TypeScript extractor recognizes
 
 | Pattern | Examples |
 | --- | --- |
-| HTTP routes | Express / Koa-style `router.post("/orders/:id", handler)`, NestJS `@Controller` + `@Post`, Next.js `app/**/route.ts` and `pages/api` |
-| HTTP requests | `fetch`, `$fetch`, `ofetch`, `axios` / `ky` / `http` clients, URLs built from imported constants |
-| Events | `bus.publish(topic)` / `emit`, `subscribe` / `on` on bus-, broker- and pubsub-like receivers, wildcard topics |
+| HTTP routes | Express / Koa `router.post("/orders/:id", handler)`, NestJS `@Controller` + `@Post`, Next.js `app/**/route.ts` and `pages/api` |
+| HTTP requests | `fetch`, `$fetch`, `ofetch`, `axios`, `ky`, `http` clients, URLs built from imported constants |
+| Domain events | `bus.publish(topic)` / `emit`, `subscribe` / `on` on bus-, broker-, and pubsub-like receivers, wildcard topics |
 | Business rules | `if (cond) throw …` guard clauses, `assert(…)`, `invariant(…)` |
-| Model types | Exported classes, interfaces, types and enums (entity when it has an identity, value object when immutable) |
+| Model types | Exported classes, interfaces, type aliases, and enums (entity when it has an identity, value object when immutable) |
 
-Patterns that cannot be resolved statically (a URL computed at runtime, a topic from a variable) are listed under
-**Unresolved** with the reason, never guessed.
+Patterns that cannot be resolved statically (a runtime-computed URL, a topic from a variable) are listed under
+**Unresolved** with the reason rather than guessed.
 
-## Safety
+## How Otoro compares
 
-- Binds to `127.0.0.1` only. Requests with a foreign `Host` header are refused (DNS rebinding), writes require a custom
-  header (CSRF), and the UI is served with a strict Content Security Policy.
-- Git is invoked with hooks, fsmonitor and protocol helpers disabled. Repositories are opened read-only.
-- Secrets (`.env*`, keys, credentials), dependencies, generated output, symlinks and files over 1 MB are excluded by
-  default, and every exclusion is listed with its reason.
-- No telemetry. No network access during analysis.
+| Capability | Wikis & Docs | Code Search | Raw Code Graphs | 大トロ Otoro |
+| --- | --- | --- | --- | --- |
+| Business terms & ubiquitous language | Manual | No (strings only) | Limited | **Bilingual, human-curated** |
+| Pinned to exact Git commit & line evidence | No (drifts) | Current snapshot | Yes | **Syntax-hashed per blob SHA** |
+| Cross-repo HTTP & event contract matching | Manual diagrams | Regex | Mostly single-repo | **Deterministic HTTP & event matching** |
+| Preserves human decisions on re-analysis | N/A | N/A | Overwritten on rebuild | **Never overwritten; flags drift** |
+| AI coding agent integration (MCP) | Unverified prose | Noisy grep | Syntax-level only | **Structured domain ontology tools** |
 
-## CLI
+## Safety and privacy
+
+- **Hardened localhost server**: Binds to `127.0.0.1` only. Rejects foreign `Host` headers (DNS rebinding protection), requires a custom header for writes (CSRF protection), and serves the UI with a strict Content Security Policy.
+- **Read-only Git**: Git is invoked with hooks, `fsmonitor`, and protocol helpers disabled. Repositories are never checked out or modified.
+- **Automatic exclusions**: Secrets (`.env*`, keys, credentials), dependencies, generated output, symlinks, and files over 1 MB are excluded by default, and every exclusion is listed with its reason.
+- **Zero telemetry**: No outbound network access during analysis, and no cloud account or LLM API key required.
+
+## CLI reference
 
 ```
 otoro init                         create a workspace in ./.otoro
 otoro add <paths...>               register repositories (--host, --bus, --ref, --include, --exclude)
 otoro analyze [repos...]           incremental analysis (--full to re-extract everything)
-otoro search <query>               search terms, symbols, paths and topics
-otoro show <term>                  definition, rules, implementations and evidence
-otoro impact <term>                trace callers, subscribers and dependents (--depth, --json)
-otoro review                       what still needs a decision
-otoro export -o ontology.json      schema-versioned export
-otoro backup <file> / restore      one-file backup
-otoro serve                        open the IDE (default command)
-otoro mcp                          MCP server on stdio
+otoro search <query>               search terms, symbols, paths, and topics
+otoro show <term>                  definition, rules, implementations, and evidence
+otoro impact <term>                trace callers, subscribers, and dependents (--depth, --json)
+otoro review                       list items awaiting a human decision
+otoro export -o ontology.json      schema-versioned JSON export
+otoro backup <file> / restore      one-file workspace backup and restore
+otoro serve                        open the Web IDE (default command)
+otoro mcp                          start the MCP server on stdio
 ```
+
+## FAQ
+
+**Does Otoro need an LLM API key or send code to external servers?**
+No. Extraction, contract matching, and drift detection are 100% deterministic static analysis running locally on your machine using the TypeScript Compiler API and local SQLite.
+
+**Does Otoro work with both polyrepos (microservices) and monorepos?**
+Yes. You can register multiple separate Git repositories or scope specific paths within repositories using `--include` and `--exclude`.
+
+**Will running `otoro analyze` again erase definitions our team wrote?**
+Never. Human decisions are stored independently of extracted facts. If lines shift without semantic change, evidence follows automatically; if the code behind a confirmed concept changes, it is flagged *needs review* with a side-by-side diff.
+
+**Can AI coding agents modify the confirmed ontology directly?**
+No. Agents using `otoro mcp` can read confirmed definitions and call `propose_concept` or `propose_relation`, which only enqueue candidates for a human to review and accept.
 
 ## Status and roadmap
 
 Otoro is young. The core loop (extract, review, remember, trace) works end to end and is covered by acceptance tests.
-Next:
+Planned next:
 
-- More languages: Python, Go, Java / Kotlin
-- Contract sources beyond code: OpenAPI, AsyncAPI, Kafka and gRPC definitions
-- Import and export of glossaries; diffs of the ontology between two commits
-- An editor extension that shows concepts in the gutter of your own editor
+- Additional languages: Python, Go, Java / Kotlin
+- Contract sources beyond code: OpenAPI, AsyncAPI, Kafka, and gRPC definitions
+- Glossary import/export and ontology diffs between two Git commits
+- Editor extension surfacing domain concepts directly in your editor gutter
 
 Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -216,8 +258,8 @@ npm test               # acceptance and unit tests
 npm run typecheck
 ```
 
-The engine is in `src/core` (no dependency on the UI), the HTTP API in `src/server`, the CLI in `src/cli`, the MCP
-server in `src/mcp` and the React UI in `web/`.
+The analysis engine lives in `src/core` (zero UI dependencies), the HTTP API in `src/server`, the CLI in `src/cli`, the MCP
+server in `src/mcp`, and the React Web IDE in `web/`.
 
 ## Why "Otoro"?
 

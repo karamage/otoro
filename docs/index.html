@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Otoro (大トロ) — Domain Ontology IDE &amp; MCP Server for TypeScript</title>
+  <meta name="description" content="Local-first domain ontology IDE and MCP server for TypeScript microservices. Extract business concepts, rules, and cross-repository impact graphs from Git with human-in-the-loop review." />
+  <meta name="keywords" content="domain ontology IDE, domain-driven design tool, DDD TypeScript, cross-repository impact analysis, microservice dependency map, business rules extraction, knowledge graph from code, MCP server, Model Context Protocol, Claude Code MCP, Cursor MCP, local-first static analysis" />
+  <meta name="author" content="karamage" />
+  <meta name="theme-color" content="#0e131d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+
+  <link rel="canonical" href="https://karamage.github.io/otoro/" />
+  <link rel="alternate" hreflang="en" href="https://karamage.github.io/otoro/" />
+  <link rel="alternate" hreflang="ja" href="https://karamage.github.io/otoro/ja/" />
+  <link rel="alternate" hreflang="x-default" href="https://karamage.github.io/otoro/" />
+
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="images/icon-512.png" type="image/png" sizes="512x512" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="180x180" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="大トロ Otoro" />
+  <meta property="og:title" content="Otoro (大トロ) — Domain Ontology IDE &amp; MCP Server for TypeScript" />
+  <meta property="og:description" content="Extract business concepts, rules, and cross-repository HTTP/event contracts from TypeScript services. Keep human-reviewed definitions alive across re-analysis." />
+  <meta property="og:url" content="https://karamage.github.io/otoro/" />
+  <meta property="og:image" content="https://karamage.github.io/otoro/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Otoro Domain Ontology IDE showing a TypeScript domain model graph and concept inspector" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Otoro (大トロ) — Domain Ontology IDE &amp; MCP Server for TypeScript" />
+  <meta name="twitter:description" content="Local-first domain ontology IDE that extracts business concepts, rules, and cross-repo impact graphs from TypeScript Git repositories." />
+  <meta name="twitter:image" content="https://karamage.github.io/otoro/images/og-en.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "大トロ Otoro",
+        "url": "https://karamage.github.io/otoro/",
+        "inLanguage": ["en", "ja"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Otoro (大トロ)",
+        "alternateName": "大トロ",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Domain Ontology IDE, Static Code Analysis, MCP Server",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "0.1.0",
+        "softwareRequirements": "Node.js >= 22.13, git",
+        "programmingLanguage": "TypeScript",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://karamage.github.io/otoro/",
+        "downloadUrl": "https://github.com/karamage/otoro",
+        "codeRepository": "https://github.com/karamage/otoro",
+        "image": "https://karamage.github.io/otoro/images/og-en.png",
+        "screenshot": [
+          "https://karamage.github.io/otoro/images/en-model.png",
+          "https://karamage.github.io/otoro/images/en-map.png",
+          "https://karamage.github.io/otoro/images/en-impact.png",
+          "https://karamage.github.io/otoro/images/en-concept.png",
+          "https://karamage.github.io/otoro/images/en-review.png"
+        ],
+        "description": "Local-first domain ontology IDE and MCP server that extracts business concepts, guard-clause rules, and cross-repository HTTP and event links from TypeScript Git repositories while preserving human-reviewed definitions across re-analysis.",
+        "featureList": [
+          "Static TypeScript extraction from Git objects without checkout or build",
+          "Cross-repository HTTP and event contract matching",
+          "Evidence-backed impact analysis across microservices",
+          "Human-in-the-loop review queue with drift detection (needs review)",
+          "Model Context Protocol (MCP) server for Claude Code, Cursor, and AI coding agents",
+          "100% local SQLite workspace with zero telemetry"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Otoro require an LLM API key or send source code to the cloud?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Otoro runs 100% locally on your machine using deterministic static analysis via the TypeScript Compiler API and stores everything in a local SQLite workspace. It makes no network calls during analysis and includes no telemetry."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will re-analyzing my repositories overwrite human-written domain definitions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. Otoro tracks origin (extracted, inferred, manual), decision (candidate, accepted, rejected), and freshness (valid, needs review) independently. When code moves, evidence follows it; when underlying code changes, confirmed definitions are flagged as needs review with old and new code side by side."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Otoro work with AI coding agents like Claude Code or Cursor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Running otoro mcp exposes your reviewed domain ontology over the Model Context Protocol (stdio). Agents can query business terms, rules, code context, repository maps, and cross-repository impact before editing code, and propose new concepts as candidates for human review."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Otoro execute, build, or check out the repositories it analyzes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Otoro reads Git objects directly via git ls-tree and git cat-file with hooks, fsmonitor, and protocol helpers disabled. Target repositories are never checked out, installed, built, or executed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which TypeScript frameworks and messaging patterns are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Otoro recognizes Express and Koa routes, NestJS controllers, Next.js App Router and Pages API routes, HTTP clients (fetch, $fetch, ofetch, axios, ky), event bus publish/emit and subscribe/on patterns, guard clauses (if/throw, assert, invariant), and exported TypeScript domain types."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is Otoro different from a code graph or wiki?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Wikis drift because they have no link to commits, while raw code graphs capture call syntax without human-reviewed business meaning. Otoro bridges both: it links curated business terms and rules to exact commit evidence and cross-repository contracts, flagging drift automatically."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <img src="images/icon.svg" alt="Otoro icon" width="32" height="32" />
+        <span>大トロ <span class="en">Otoro</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#comparison">Compare</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="lang-switch" href="ja/" hreflang="ja" lang="ja">日本語</a>
+        <a class="btn sm primary" href="https://github.com/karamage/otoro">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" style="border-top:0">
+      <div class="container hero-grid">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Local-first Domain Ontology IDE &amp; MCP Server for TypeScript
+        </div>
+        <h1>The domain knowledge buried in your repositories, <span class="accent">made traceable.</span></h1>
+        <p class="hero-lead">
+          Otoro statically reads your TypeScript microservices from Git, proposes the business concepts, guard-clause rules,
+          and cross-service contracts it finds, and keeps the definitions your team confirms alive across every re-analysis.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#quick-start">Try the 5-Service Demo</a>
+          <a class="btn" href="https://github.com/karamage/otoro">View Source on GitHub</a>
+          <a class="btn" href="#mcp">Connect via MCP</a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="meta-dot pink"></i>100% Local &amp; Read-Only Git</span>
+          <span><i class="meta-dot green"></i>Human Decisions Never Overwritten</span>
+          <span><i class="meta-dot blue"></i>MCP Server for Coding Agents</span>
+          <span><i class="meta-dot amber"></i>Node.js &ge; 22.13 &middot; Built-in SQLite</span>
+        </div>
+
+        <div class="shot-frame">
+          <div class="shot-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span>http://127.0.0.1:4649 &mdash; Domain model &middot; Bounded contexts &amp; business concepts</span>
+          </div>
+          <img
+            src="images/en-model.png"
+            alt="Otoro domain model graph showing business concepts grouped by bounded context with live evidence inspector"
+            width="1800"
+            height="1100"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="container">
+        <p class="section-kicker">Why Otoro</p>
+        <h2>Diagrams drift. Wikis rot. Code search finds strings, not meaning.</h2>
+        <p class="section-intro">
+          When a product grows across services, the answers to "what does <em>confirm an order</em> actually mean,
+          which rules protect it, and who breaks if I change it?" end up scattered across route files, guard clauses,
+          event topics, and people's heads. Otoro is a dedicated IDE for that layer of domain knowledge.
+        </p>
+
+        <div class="pillars">
+          <article class="card">
+            <span class="card-tag pink">01 &middot; Extract</span>
+            <h3>Deterministic TypeScript extraction</h3>
+            <p>Reads Git objects directly to extract use cases from HTTP handlers, business rules from guard clauses, domain events from topics, entities from types, and inter-service contracts.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag green">02 &middot; Review</span>
+            <h3>Human-in-the-loop curation</h3>
+            <p>A prioritized review queue lets engineers accept, rename, attach bilingual aliases, merge duplicates, or reject noise with single-key shortcuts.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag amber">03 &middot; Remember</span>
+            <h3>Drift detection across commits</h3>
+            <p>Re-analysis never overwrites human decisions. When the underlying code of a confirmed definition changes, Otoro flags it <em>needs review</em> with old and new evidence side by side.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag blue">04 &middot; Trace</span>
+            <h3>Defensible cross-repo impact</h3>
+            <p>Walk upstream HTTP callers and downstream event subscribers from any business term with exact commit, file, and line evidence for every hop.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <p class="section-kicker">Inside the IDE</p>
+        <h2>From repository boundaries down to a single guard clause</h2>
+        <p class="section-intro">
+          Every concept, business rule, and cross-service link is backed by commit-pinned source evidence,
+          searchable with <code>&#8984;K</code> in English or Japanese.
+        </p>
+
+        <div class="feature-stack">
+          <article class="feature-row">
+            <div class="feature-copy">
+              <h3>Cross-repository service map</h3>
+              <p>
+                See how your microservices communicate over HTTP and event buses in one interactive graph.
+                Each edge aggregates contracts between repositories and encodes review state directly in its line style.
+              </p>
+              <ul class="feature-points">
+                <li>Solid lines for accepted contracts, dashed for candidates, amber dotted for stale links</li>
+                <li>Pink dotted edges highlight repositories implementing the same business concept</li>
+                <li>Click any edge for a contract-by-contract breakdown down to source lines</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="images/en-map.png"
+                  alt="Otoro repository map visualizing HTTP calls, event topics, and shared concepts across five microservices"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>Repository map aggregating HTTP routes, event topics, and shared business concepts.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row reverse">
+            <div class="feature-copy">
+              <h3>Impact analysis you can defend in code review</h3>
+              <p>
+                Start from a domain term such as <em>confirmOrder</em> and traverse the confirmed dependency graph:
+                upstream HTTP callers, downstream event subscribers, and declared dependencies.
+              </p>
+              <ul class="feature-points">
+                <li>Every hop links to exact file paths and line numbers at the analyzed commit</li>
+                <li>Explicitly warns about unresolved, unreviewed, or stale links instead of falsely claiming "no impact"</li>
+                <li>Available in the Web IDE, CLI (<code>otoro impact --json</code>), and MCP server</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="images/en-impact.png"
+                  alt="Otoro cross-repository impact analysis tracing upstream HTTP callers and downstream event subscribers with file and line evidence"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>Upstream callers and downstream event subscribers with explicit uncertainty warnings.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-copy">
+              <h3>Definitions that survive re-analysis</h3>
+              <p>
+                The concept editor places your team's written definition next to the analyzer's draft and the exact code evidence.
+                Every edit records who made it and why.
+              </p>
+              <ul class="feature-points">
+                <li>Tracks origin (<em>extracted</em>, <em>inferred</em>, <em>manual</em>), decision, and freshness separately</li>
+                <li>Whitespace-insensitive syntax hashes follow code when lines move without false alarms</li>
+                <li>When logic actually changes, old and new snippets appear side by side for review</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="images/en-concept.png"
+                  alt="Otoro concept editor displaying human-authored business definition alongside analyzer proposal and commit-pinned code evidence"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>Human-curated definition, analyzer draft, aliases, rules, and commit-pinned evidence.</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="feature-row reverse">
+            <div class="feature-copy">
+              <h3>A review queue instead of a wall of guesses</h3>
+              <p>
+                Otoro never dumps unverified guesses straight into your glossary. Items needing re-review rise to the top,
+                followed by cross-service connection candidates and evidence-ranked concept proposals.
+              </p>
+              <ul class="feature-points">
+                <li>Keyboard-first workflow: <code>a</code> accepts, <code>r</code> rejects, <code>Enter</code> inspects</li>
+                <li>Unresolvable dynamic URLs or variable topics are surfaced explicitly under <strong>Unresolved</strong></li>
+                <li>Export schema-versioned ontology JSON with zero source code, secrets, or absolute paths</li>
+              </ul>
+            </div>
+            <div class="feature-media">
+              <figure>
+                <img
+                  src="images/en-review.png"
+                  alt="Otoro review queue prioritizing stale definitions needing re-review followed by scored connection and concept candidates"
+                  width="1800"
+                  height="1100"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>Prioritized review queue keeping stale confirmed items ahead of new candidates.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp">
+      <div class="container">
+        <p class="section-kicker">Model Context Protocol (MCP)</p>
+        <h2>Give AI coding agents your reviewed domain knowledge</h2>
+        <p class="section-intro">
+          <code>otoro mcp</code> serves your curated ontology over stdio MCP so coding agents like Claude Code, Cursor,
+          or Windsurf can check business definitions, guard rules, and cross-service blast radius before touching a single line of code.
+        </p>
+
+        <div class="two-col">
+          <div>
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>Claude Code</span>
+                <button class="copy-btn" type="button" data-copy="claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro">Copy</button>
+              </div>
+              <pre><code>claude mcp add otoro -- otoro mcp -w /path/to/workspace/.otoro</code></pre>
+            </div>
+
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>Cursor / Windsurf / Generic mcpServers JSON</span>
+                <button class="copy-btn" type="button" data-copy='{
+  "mcpServers": {
+    "otoro": {
+      "command": "otoro",
+      "args": ["mcp", "-w", "/path/to/workspace/.otoro"]
+    }
+  }
+}'>Copy</button>
+              </div>
+              <pre><code>{
+  "mcpServers": {
+    "otoro": {
+      "command": "otoro",
+      "args": ["mcp", "-w", "/path/to/workspace/.otoro"]
+    }
+  }
+}</code></pre>
+            </div>
+            <p style="font-size:14.5px; color:var(--mute);">
+              Agents can also call <code>propose_concept</code> and <code>propose_relation</code> to suggest additions &mdash;
+              they always land in the review queue as candidates so a human stays the final authority.
+            </p>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>MCP Tool</th>
+                  <th>What it answers for your agent</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>search_domain</code></td><td>Business terms, aliases (EN / JA), symbols, HTTP paths, and event topics</td></tr>
+                <tr><td><code>get_concept</code></td><td>Full definition, aliases, rules, implementations, and source evidence</td></tr>
+                <tr><td><code>code_context</code></td><td>Which business concepts and rules a specific file or symbol carries</td></tr>
+                <tr><td><code>impact</code></td><td>Upstream callers, downstream subscribers, and dependents with evidence</td></tr>
+                <tr><td><code>list_rules</code></td><td>Business rules filtered by concept or bounded context</td></tr>
+                <tr><td><code>repository_map</code></td><td>Registered repositories and the HTTP / event contracts linking them</td></tr>
+                <tr><td><code>review_queue</code></td><td>Stale items and candidates awaiting a human decision</td></tr>
+                <tr><td><code>propose_concept</code> / <code>propose_relation</code></td><td>Propose new ontology entries as reviewable candidates</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <p class="section-kicker">Architecture &amp; Safety</p>
+        <h2>Pure static analysis from Git objects. Zero code execution.</h2>
+        <p class="section-intro">
+          Otoro extracts facts per file via the TypeScript Compiler API, caches results by Git blob SHA,
+          matches cross-repository contracts deterministically, and reconciles findings against your human decisions.
+        </p>
+
+        <div class="pipeline" role="list" aria-label="Otoro analysis pipeline">
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 01</span>
+            <h3>Git Objects</h3>
+            <p>Reads <code>ls-tree</code> &amp; <code>cat-file</code> only. Never checks out, installs, builds, or runs repo code.</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 02</span>
+            <h3>AST Extraction</h3>
+            <p>Pure TypeScript Compiler API extraction cached by blob SHA for fast incremental runs.</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 03</span>
+            <h3>Repo Linking</h3>
+            <p>Resolves imports, re-exports, and constant folding into HTTP URL templates and topics.</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 04</span>
+            <h3>Contract Match</h3>
+            <p>Matches HTTP host + method + path templates and event bus topics across repositories.</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 05</span>
+            <h3>Reconcile</h3>
+            <p>Human decisions always win. Changed evidence marks confirmed entries <em>needs review</em>.</p>
+          </div>
+          <div class="pipe-step" role="listitem">
+            <span class="pipe-num">STEP 06</span>
+            <h3>SQLite Output</h3>
+            <p>Single local workspace served to Web IDE, CLI, MCP server, and schema-versioned JSON.</p>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:28px">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>TypeScript Pattern</th>
+                  <th>Recognized Examples</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>HTTP routes</td><td>Express / Koa <code>router.post("/orders/:id")</code>, NestJS <code>@Controller</code> + <code>@Post</code>, Next.js <code>app/**/route.ts</code> &amp; <code>pages/api</code></td></tr>
+                <tr><td>HTTP requests</td><td><code>fetch</code>, <code>$fetch</code>, <code>ofetch</code>, <code>axios</code>, <code>ky</code>, HTTP clients, URLs built from imported constants</td></tr>
+                <tr><td>Domain events</td><td><code>publish</code> / <code>emit</code> and <code>subscribe</code> / <code>on</code> on bus, broker, and pubsub receivers, including wildcards</td></tr>
+                <tr><td>Business rules</td><td><code>if (cond) throw &hellip;</code> guard clauses, <code>assert(&hellip;)</code>, <code>invariant(&hellip;)</code></td></tr>
+                <tr><td>Model types</td><td>Exported classes, interfaces, type aliases, and enums (entities vs. value objects)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="safety-grid" style="grid-template-columns:1fr">
+            <div class="safety-item">
+              <h3>Hardened localhost server</h3>
+              <p>Binds strictly to <code>127.0.0.1</code>, rejects foreign <code>Host</code> headers (DNS rebinding protection), enforces custom write headers (CSRF protection), and serves a strict CSP.</p>
+            </div>
+            <div class="safety-item">
+              <h3>Read-only Git &amp; automatic secret exclusion</h3>
+              <p>Invokes Git with hooks, fsmonitor, and protocol helpers disabled. Excludes <code>.env*</code>, keys, credentials, dependencies, symlinks, and files over 1&nbsp;MB by default with full audit logs.</p>
+            </div>
+            <div class="safety-item">
+              <h3>Zero telemetry, zero external calls</h3>
+              <p>No cloud account, no LLM API key required, no outbound network traffic during analysis. Built on Node.js 22.13+ native <code>node:sqlite</code> with zero native build dependencies.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <div class="container">
+        <p class="section-kicker">Positioning</p>
+        <h2>How Otoro compares to existing tools</h2>
+        <p class="section-intro">
+          Otoro fills the gap between static code navigation and human-authored domain documentation.
+        </p>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Wikis &amp; Docs</th>
+                <th>Code Search</th>
+                <th>Raw Code Graphs</th>
+                <th class="col-highlight">大トロ Otoro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Captures business terms &amp; ubiquitous language</td>
+                <td>Yes (manual)</td>
+                <td>No (strings only)</td>
+                <td>Limited</td>
+                <td class="col-highlight"><strong>Yes &mdash; bilingual, human-curated</strong></td>
+              </tr>
+              <tr>
+                <td>Pinned to exact Git commit &amp; line evidence</td>
+                <td>No (drifts quickly)</td>
+                <td>Current snapshot</td>
+                <td>Yes</td>
+                <td class="col-highlight"><strong>Yes &mdash; syntax-hashed per blob SHA</strong></td>
+              </tr>
+              <tr>
+                <td>Cross-repo HTTP &amp; event contract matching</td>
+                <td>Manual diagrams</td>
+                <td>Manual regex</td>
+                <td>Usually single-repo</td>
+                <td class="col-highlight"><strong>Deterministic HTTP &amp; event bus matching</strong></td>
+              </tr>
+              <tr>
+                <td>Preserves human decisions across re-analysis</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>Overwritten on rebuild</td>
+                <td class="col-highlight"><strong>Never overwritten; flags drift as needs review</strong></td>
+              </tr>
+              <tr>
+                <td>Usable by AI coding agents via MCP</td>
+                <td>Unverified text</td>
+                <td>Noisy grep hits</td>
+                <td>Syntax-level only</td>
+                <td class="col-highlight"><strong>Structured domain ontology MCP tools</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <p class="section-kicker">Frequently Asked Questions</p>
+        <h2>Common questions about Otoro</h2>
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>Does Otoro require an LLM API key or send source code to the cloud?</h3>
+            <p>No. Otoro runs 100% locally on your machine using deterministic static analysis via the TypeScript Compiler API and stores everything in a local SQLite workspace. It makes no network calls during analysis and includes no telemetry.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Will re-analyzing my repositories overwrite human-written domain definitions?</h3>
+            <p>Never. Otoro tracks origin (extracted, inferred, manual), decision (candidate, accepted, rejected), and freshness (valid, needs review) independently. When code moves, evidence follows it; when underlying code changes, confirmed definitions are flagged as <em>needs review</em> with old and new code side by side.</p>
+          </article>
+          <article class="faq-item">
+            <h3>How does Otoro work with AI coding agents like Claude Code or Cursor?</h3>
+            <p>Running <code>otoro mcp</code> exposes your reviewed domain ontology over the Model Context Protocol (stdio). Agents can query business terms, rules, code context, repository maps, and cross-repository impact before editing code, and propose new concepts as candidates for human review.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Does Otoro execute, build, or check out the repositories it analyzes?</h3>
+            <p>No. Otoro reads Git objects directly via <code>git ls-tree</code> and <code>git cat-file</code> with hooks, fsmonitor, and protocol helpers disabled. Target repositories are never checked out, installed, built, or executed.</p>
+          </article>
+          <article class="faq-item">
+            <h3>Which TypeScript frameworks and messaging patterns are supported?</h3>
+            <p>Otoro recognizes Express and Koa routes, NestJS controllers, Next.js App Router and Pages API routes, HTTP clients (<code>fetch</code>, <code>$fetch</code>, <code>ofetch</code>, <code>axios</code>, <code>ky</code>), event bus publish/emit and subscribe/on patterns, guard clauses (<code>if/throw</code>, <code>assert</code>, <code>invariant</code>), and exported TypeScript domain types.</p>
+          </article>
+          <article class="faq-item">
+            <h3>How is Otoro different from a code graph or wiki?</h3>
+            <p>Wikis drift because they have no link to commits, while raw code graphs capture call syntax without human-reviewed business meaning. Otoro bridges both: it links curated business terms and rules to exact commit evidence and cross-repository contracts, flagging drift automatically.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <p class="section-kicker">Quick Start</p>
+            <h2>Run the 5-service commerce demo in 60 seconds</h2>
+            <p style="color:var(--shari-2); margin:0 0 18px;">
+              Creates five local TypeScript services (storefront, orders, payments, warehouse, notifications), analyzes them,
+              confirms core concepts, and renames an event topic so you can see live drift detection in action.
+            </p>
+            <p style="color:var(--mute); font-size:14px; margin:0 0 22px;">
+              Requires Node.js 22.13+ and <code>git</code>. MIT licensed.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn primary" href="https://github.com/karamage/otoro">Get Otoro on GitHub</a>
+              <a class="btn" href="https://github.com/karamage/otoro/blob/main/README.md">Read Full README</a>
+            </div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin-top:0">
+              <div class="code-head">
+                <span>Try the interactive demo</span>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/karamage/otoro.git
+cd otoro
+npm install
+npm run build
+npm run demo">Copy</button>
+              </div>
+              <pre><code>git clone https://github.com/karamage/otoro.git
+cd otoro
+npm install
+npm run build
+npm run demo</code></pre>
+            </div>
+
+            <div class="code-wrap" style="margin-bottom:0">
+              <div class="code-head">
+                <span>Analyze your own repositories</span>
+                <button class="copy-btn" type="button" data-copy="npm install -g .
+otoro init
+otoro add ../storefront ../orders --host https://orders.internal --bus commerce
+otoro analyze
+otoro">Copy</button>
+              </div>
+              <pre><code>npm install -g .
+otoro init
+otoro add ../storefront ../orders --host https://orders.internal --bus commerce
+otoro analyze
+otoro</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>大トロ Otoro</strong> &mdash; Business knowledge is the otoro of a codebase. MIT License.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/karamage/otoro">GitHub</a>
+        <a href="https://github.com/karamage/otoro/blob/main/README.md">README (EN)</a>
+        <a href="https://github.com/karamage/otoro/blob/main/README.ja.md">README (日本語)</a>
+        <a href="https://github.com/karamage/otoro/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="ja/" hreflang="ja" lang="ja">日本語ページ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy || "");
+          const orig = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {}
+      });
+    });
+  </script>
+</body>
+</html>

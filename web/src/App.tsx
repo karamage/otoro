@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { ArrowLeft, ArrowRight, Columns2, Download, Languages, PanelRight, Play, Plus, Search, Square, X } from "lucide-react";
 import { api, useApi, useServerEvents } from "./api";
 import { LocaleContext, useT } from "./i18n";
@@ -23,11 +23,86 @@ import { HistoryView } from "./views/HistoryView";
 import { WelcomeView } from "./views/WelcomeView";
 
 export function Logo({ size }: { size?: number }) {
+  const uid = useId().replace(/:/g, "");
+  const id = (name: string) => `${uid}-${name}`;
   return (
-    <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden style={size ? { width: size, height: size } : undefined}>
-      <path d="M8 38c6-15 40-19 46-6 2 5-3 10-12 12-11 2-28 3-34-6z" fill="#F2A0A6" />
-      <path d="M15 36c8-4 20-6 31-5M17 41c9-2 18-3 28-3" stroke="#FBE3E5" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <rect x="10" y="45" width="44" height="9" rx="4.5" fill="#ECE7DE" />
+    <svg className="brand-mark" viewBox="0 0 128 128" fill="none" aria-hidden style={size ? { width: size, height: size } : undefined}>
+      <defs>
+        <linearGradient id={id("bg")} x1="14" y1="4" x2="114" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#24304B" />
+          <stop offset="48%" stopColor="#151C2D" />
+          <stop offset="100%" stopColor="#0B0F19" />
+        </linearGradient>
+        <radialGradient id={id("glow")} cx="50%" cy="46%" r="50%">
+          <stop offset="0%" stopColor="#F2A0A6" stopOpacity="0.26" />
+          <stop offset="58%" stopColor="#F2A0A6" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#F2A0A6" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={id("bevel")} x1="6" y1="4" x2="122" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE5E7" stopOpacity="0.38" />
+          <stop offset="42%" stopColor="#7DB2E8" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.06" />
+        </linearGradient>
+        <linearGradient id={id("shari")} x1="56" y1="64" x2="68" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FAF6EF" />
+          <stop offset="56%" stopColor="#EDE7DB" />
+          <stop offset="86%" stopColor="#D5CCBE" />
+          <stop offset="100%" stopColor="#C2B8A8" />
+        </linearGradient>
+        <linearGradient id={id("base")} x1="20" y1="30" x2="108" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFD6DA" />
+          <stop offset="32%" stopColor="#F7A2AA" />
+          <stop offset="72%" stopColor="#E47784" />
+          <stop offset="100%" stopColor="#C45160" />
+        </linearGradient>
+        <linearGradient id={id("sashi")} x1="64" y1="32" x2="64" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF9FA" stopOpacity="0.96" />
+          <stop offset="62%" stopColor="#FEE6E9" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="#F7CBD0" stopOpacity="0.80" />
+        </linearGradient>
+        <linearGradient id={id("side")} x1="64" y1="64" x2="64" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#8C2334" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#6B1624" stopOpacity="0.40" />
+        </linearGradient>
+        <linearGradient id={id("sheen")} x1="28" y1="36" x2="92" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.44" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.10" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={id("shari-clip")}>
+          <path d="M33 72 C33 67, 42 65, 65 65 C88 65, 96 67, 96 72 L94 84 C92.5 91, 82 94.5, 65 94.5 C48 94.5, 37 91, 35 84 Z" />
+        </clipPath>
+        <clipPath id={id("neta-clip")}>
+          <path d="M16 74 C15 62, 22 49, 36 42 C52 34, 72 32, 91 38 C105 42, 114 53, 114 66 C114 74, 108 80, 99 80 C90 80, 82 77, 74 76 C60 74, 48 75, 36 79 C26 82, 17 81, 16 74 Z" />
+        </clipPath>
+      </defs>
+      <rect x="2" y="2" width="124" height="124" rx="28" fill={`url(#${id("bg")})`} />
+      <rect x="2" y="2" width="124" height="124" rx="28" fill={`url(#${id("glow")})`} />
+      <g fill="#7DB2E8" opacity="0.10">
+        <circle cx="24" cy="22" r="1.15" /><circle cx="44" cy="22" r="1.15" /><circle cx="64" cy="22" r="1.15" /><circle cx="84" cy="22" r="1.15" /><circle cx="104" cy="22" r="1.15" />
+        <circle cx="24" cy="106" r="1.15" /><circle cx="44" cy="106" r="1.15" /><circle cx="64" cy="106" r="1.15" /><circle cx="84" cy="106" r="1.15" /><circle cx="104" cy="106" r="1.15" />
+      </g>
+      <g transform="rotate(-9 64 64) translate(0 4)">
+        <ellipse cx="64" cy="95.5" rx="43" ry="6.8" fill="#04070E" opacity="0.78" />
+        <g clipPath={`url(#${id("shari-clip")})`}>
+          <path d="M33 72 C33 67, 42 65, 65 65 C88 65, 96 67, 96 72 L94 84 C92.5 91, 82 94.5, 65 94.5 C48 94.5, 37 91, 35 84 Z" fill={`url(#${id("shari")})`} />
+          <path d="M28 71 C40 76.5, 53 78, 65 78 C77 78, 90 76.5, 100 71 L100 80 C88 85, 76 86.5, 65 86.5 C53 86.5, 41 85, 28 80 Z" fill="#5D484B" opacity="0.30" />
+          <path d="M43 90.5 C53 92.6, 76 92.6, 86 90.2" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.42" />
+        </g>
+        <g clipPath={`url(#${id("neta-clip")})`}>
+          <path d="M16 74 C15 62, 22 49, 36 42 C52 34, 72 32, 91 38 C105 42, 114 53, 114 66 C114 74, 108 80, 99 80 C90 80, 82 77, 74 76 C60 74, 48 75, 36 79 C26 82, 17 81, 16 74 Z" fill={`url(#${id("base")})`} />
+          <path d="M24.5 83 C28.5 66, 35 52, 45.5 37 L50.2 36.5 C40.2 51.5, 34.5 65.5, 30.8 83 Z" fill={`url(#${id("sashi")})`} />
+          <path d="M43.5 81 C48.5 63, 56 48, 67.5 33 L72.8 33.5 C61.8 48.5, 55 63.5, 50.2 81 Z" fill={`url(#${id("sashi")})`} />
+          <path d="M63.5 79.5 C69 63, 77 49, 87.5 35.5 L92.5 37.5 C82.5 50.5, 75.5 64, 70 80 Z" fill={`url(#${id("sashi")})`} />
+          <path d="M84 82 C89.5 68, 96.5 56, 104.5 45 L108.8 48.5 C101 59, 95 70.5, 90 82.5 Z" fill={`url(#${id("sashi")})`} opacity="0.88" />
+          <path d="M12 70 C20 74, 28 74, 37 71 C49 67, 61 66, 74 67.8 C82 69, 90 71.8, 98.5 71.8 C106.5 71.8, 113 68, 116 62 L116 86 L12 86 Z" fill={`url(#${id("side")})`} />
+          <path d="M29 48 C46 36, 69 33, 93 40 C77 40.5, 55 43, 34 53 Z" fill={`url(#${id("sheen")})`} />
+          <path d="M27 72.5 C42 68.5, 57 66.5, 74 68 C86 69.2, 96 72, 104 71.5" stroke="#FFF4F5" strokeWidth="1.1" strokeLinecap="round" opacity="0.28" />
+          <path d="M28 48 C43 37, 65 34, 88 38.5" stroke="#FFF9FA" strokeWidth="1.5" strokeLinecap="round" opacity="0.58" />
+          <path d="M35 77.5 C53 74.5, 73 74.8, 92 78.2" stroke="#F8BEC4" strokeWidth="1.1" strokeLinecap="round" opacity="0.34" />
+        </g>
+      </g>
+      <rect x="2.75" y="2.75" width="122.5" height="122.5" rx="27.25" stroke={`url(#${id("bevel")})`} strokeWidth="1.5" />
     </svg>
   );
 }
