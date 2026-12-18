@@ -351,7 +351,7 @@ pub fn generate_proposals(facts: &FactSet, locale: Locale) -> Generated {
     let mut relations: IndexMap<String, RelationProposal> = IndexMap::new();
     let sym_by_id: HashMap<&str, &LinkedSymbol> = facts.symbols.iter().map(|s| (s.id.as_str(), s)).collect();
 
-    let mut add_relation = |relations: &mut IndexMap<String, RelationProposal>, type_: &str, from: ProposalEnd, to: ProposalEnd, reason: &str, evidence: Vec<EvidenceDraft>| {
+    let add_relation = |relations: &mut IndexMap<String, RelationProposal>, type_: &str, from: ProposalEnd, to: ProposalEnd, reason: &str, evidence: Vec<EvidenceDraft>| {
         let key = format!("{type_}:{}->{}", from.key(), to.key());
         if let Some(existing) = relations.get_mut(&key) {
             for ev in evidence {

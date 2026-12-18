@@ -1,0 +1,18 @@
+[package]
+name = "otoro-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local HTTP server for the Otoro IDE"
+
+[dependencies]
+otoro-core = { path = "../otoro-core" }
+axum.workspace = true
+tokio.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures-util = { version = "0.3", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true
