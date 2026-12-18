@@ -20,7 +20,7 @@ export function nowIso(): string {
 
 /** Collapse whitespace so that re-indentation or line moves do not change a syntax hash. */
 export function normalizeCode(text: string): string {
-  return text.replace(/\s+/g, " ").replace(/\s*([(){}\[\],;:!.])\s*/g, "$1").trim();
+  return text.replace(/\s+/g, " ").replace(/\s*([(){}\[\],;:!.?&|=<>+*%^~-])\s*/g, "$1").trim();
 }
 
 /** Deterministic JSON (sorted keys) for hashing configuration. */

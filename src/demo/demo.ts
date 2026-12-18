@@ -111,6 +111,11 @@ export class PaymentsController {
   }
 }
 `,
+    "src/money.ts": `/** 決済で扱う金額。通貨ごとの最小単位で保持する */
+export class Money {
+  constructor(readonly amount: number, readonly currency: string) {}
+}
+`,
   },
   warehouse: {
     "src/stock.ts": `/** 在庫引当: 確定した注文の在庫を確保する */
@@ -154,7 +159,7 @@ const SETTINGS: Record<keyof typeof FILES, { hosts?: string[]; bus?: string }> =
   notifications: { bus: "commerce" },
 };
 
-export async function createDemo(dir: string, opts: { reset?: boolean; log?: (m: string) => void } = {}): Promise<Workspace> {
+export async function createDemo(dir: string, opts: { reset?: boolean; locale?: "ja" | "en"; log?: (m: string) => void } = {}): Promise<Workspace> {
   const log = opts.log ?? (() => {});
   const wsDir = join(dir, "workspace");
   if (opts.reset) rmSync(dir, { recursive: true, force: true });
@@ -165,6 +170,8 @@ export async function createDemo(dir: string, opts: { reset?: boolean; log?: (m:
   log(`Creating 5 demo repositories in ${join(dir, "repos")} …`);
   const ws = Workspace.open(wsDir, { create: true });
   ws.setName("Otoro demo — commerce");
+  // The demo's business vocabulary is Japanese, so generated drafts follow it unless asked otherwise.
+  ws.setLocale(opts.locale ?? "ja");
   const ids: Record<string, string> = {};
   for (const [name, files] of Object.entries(FILES)) {
     const path = join(dir, "repos", name);
@@ -211,6 +218,16 @@ export async function createDemo(dir: string, opts: { reset?: boolean; log?: (m:
   }
   for (const c of ws.connections({ status: ["candidate"] })) {
     if (["POST /orders/confirm", "orders.confirmed.v1", "orders.cancelled.v1", "POST /orders/{}/cancel"].includes(c.contract)) ws.acceptConnection(c.id);
+  }
+
+  // The payments team keeps its own Money type: a person links it to the same business term,
+  // which the repository map shows as a shared concept between orders and payments.
+  const money = find("金額", "ValueObject");
+  const paymentsMoney = ws.symbols({ repoId: ids.payments }).find((s) => s.name === "Money");
+  if (money && paymentsMoney) {
+    const existing = ws.relations({ nodeId: paymentsMoney.id }).find((r) => r.type === "realizes" && r.toId === money.id);
+    if (existing) ws.acceptRelation(existing.id, { reason: "決済側の金額表現" });
+    else ws.createRelation({ fromId: paymentsMoney.id, type: "realizes", toId: money.id, status: "accepted", reason: "決済側の金額表現" });
   }
 
   // Then the orders team renames a topic: the accepted connection must be re-reviewed (要再確認).

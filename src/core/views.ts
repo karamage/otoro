@@ -149,8 +149,16 @@ export function domainModel(ws: Workspace, opts: { includeCandidates?: boolean }
     const id = String(p.target_id);
     scores.set(id, Math.max(scores.get(id) ?? 0, score));
   }
+  const repoIds = new Map<string, Set<string>>();
+  const addRepo = (cid: string, rid: string) => {
+    const set = repoIds.get(cid) ?? new Set<string>();
+    set.add(rid);
+    repoIds.set(cid, set);
+  };
+  for (const r of ws.store.all<Row>("SELECT DISTINCT owner_id, repo_id FROM evidence WHERE owner_type = 'concept'")) addRepo(String(r.owner_id), String(r.repo_id));
+  for (const r of ws.store.all<Row>("SELECT DISTINCT r.to_id, s.repo_id FROM relations r JOIN symbols s ON s.id = r.from_id WHERE r.type = 'realizes' AND r.status <> 'rejected'")) addRepo(String(r.to_id), String(r.repo_id));
   return {
-    concepts: concepts.map((c) => ({ ...c, implementations: impl.get(c.id) ?? 0, score: scores.get(c.id) ?? (c.origin === "manual" ? 1 : 0) })),
+    concepts: concepts.map((c) => ({ ...c, implementations: impl.get(c.id) ?? 0, score: scores.get(c.id) ?? (c.origin === "manual" ? 1 : 0), repoIds: [...(repoIds.get(c.id) ?? [])] })),
     relations,
   };
 }

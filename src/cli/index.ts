@@ -393,16 +393,17 @@ export function buildProgram(): Command {
 
   program
     .command("demo")
-    .description("create the order → stock sample (3 repositories) and open the IDE")
+    .description("create a five-service commerce sample and open the IDE")
     .option("--dir <dir>", "where to create the demo", join(homedir(), ".otoro", "demo"))
     .option("--reset", "recreate the demo from scratch")
     .option("-p, --port <port>", "port", "4649")
     .option("--no-open", "do not open a browser")
     .option("--no-serve", "only create the demo workspace")
+    .option("--lang <lang>", "language of generated drafts: ja or en", "ja")
     .action(async (opts) => {
       const { createDemo } = await import("../demo/demo.ts");
       const dir = resolve(opts.dir);
-      const ws = await createDemo(dir, { reset: !!opts.reset, log: (m) => console.log(m) });
+      const ws = await createDemo(dir, { reset: !!opts.reset, locale: opts.lang === "en" ? "en" : "ja", log: (m) => console.log(m) });
       if (opts.serve === false) {
         console.log(`Workspace: ${ws.dir}`);
         ws.close();

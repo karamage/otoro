@@ -7,7 +7,7 @@ import ts from "typescript";
 import { hash, normalizeCode } from "../util.ts";
 import type { SymbolKind } from "../model.ts";
 
-export const EXTRACTOR_VERSION = "ts-extract/4";
+export const EXTRACTOR_VERSION = "ts-extract/5";
 
 export interface ExtractOptions {
   routerReceivers: RegExp;
