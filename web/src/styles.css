@@ -1,6 +1,6 @@
-/* 大トロ — a night counter in indigo. IBM Plex Sans JP for the interface and business words
-   (set apart by weight and size), JetBrains Mono for code. Both ship with the app, so the IDE
-   looks the same offline. Colour encodes meaning: kind (neta) and review state, never decoration. */
+/* 大トロ — a night counter in indigo. The system's Japanese sans (Hiragino on macOS) for the
+   interface and business words (set apart by weight and size), JetBrains Mono for code, which
+   ships with the app. Japanese fonts are not bundled: they would triple the download. Colour encodes meaning: kind (neta) and review state, never decoration. */
 
 :root {
   --ai-0: #11161f;
@@ -32,9 +32,9 @@
   --k-unclassified: #8d96aa;
   --k-symbol: #c9c4bb;
 
-  --f-ui: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --f-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   --f-word: var(--f-ui);
-  --f-code: "JetBrains Mono Variable", "JetBrains Mono", "IBM Plex Sans JP", "SF Mono", "Menlo", "Consolas", monospace;
+  --f-code: "JetBrains Mono Variable", "JetBrains Mono", "Hiragino Sans", "SF Mono", "Menlo", "Consolas", monospace;
 
   --r-s: 4px;
   --r-m: 7px;
