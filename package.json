@@ -1,6 +1,6 @@
 {
   "name": "otoro-web",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Web UI of 大トロ (Otoro). The app itself is the Rust workspace in crates/; this package only builds dist/web, which the binary embeds.",
   "license": "MIT",

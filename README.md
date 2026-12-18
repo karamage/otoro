@@ -51,12 +51,12 @@ requires no LLM API key, and sends nothing over the network.
 Open the .dmg, drag Otoro.app to Applications, and choose **Open Demo Workspace** in the launcher. Only `git` is required.
 
 Otoro is a single Rust binary with the Web IDE embedded: the same file is the desktop app, the `otoro` CLI, and the MCP server.
-Since 0.2.0 it no longer bundles a Node.js runtime, which cut the download to about a tenth:
+Since 0.2 it bundles neither a Node.js runtime nor Japanese fonts (it uses the system's), which cut the download to about a seventeenth:
 
-| | 0.1.0 (Node.js) | 0.2.0 (Rust) |
+| | 0.1.0 (Node.js) | 0.2.1 (Rust) |
 | --- | ---: | ---: |
-| .dmg download | 68 MB | 6.7 MB |
-| Otoro.app on disk | 164 MB | 10 MB |
+| .dmg download | 68 MB | 3.9 MB |
+| Otoro.app on disk | 164 MB | 7.5 MB |
 | Processes while running | app + Node.js server | one |
 
 To use the CLI from the app, link it onto your `PATH`:

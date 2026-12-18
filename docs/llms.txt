@@ -7,7 +7,7 @@
 - Homepage (English): https://karamage.github.io/otoro/
 - Homepage (Japanese): https://karamage.github.io/otoro/ja/
 - GitHub Repository: https://github.com/karamage/otoro
-- macOS Desktop App (v0.2.0, Apple Silicon .dmg, 6.7 MB): https://github.com/karamage/otoro/releases/download/v0.2.0/Otoro-0.2.0-arm64.dmg
+- macOS Desktop App (v0.2.1, Apple Silicon .dmg, 3.9 MB): https://github.com/karamage/otoro/releases/download/v0.2.1/Otoro-0.2.1-arm64.dmg
 - README (English): https://github.com/karamage/otoro/blob/main/README.md
 - README (Japanese): https://github.com/karamage/otoro/blob/main/README.ja.md
 

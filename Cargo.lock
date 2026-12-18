@@ -2657,7 +2657,7 @@ dependencies = [
 
 [[package]]
 name = "otoro"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "libc",
@@ -2675,7 +2675,7 @@ dependencies = [
 
 [[package]]
 name = "otoro-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "indexmap 2.15.0",
@@ -2697,7 +2697,7 @@ dependencies = [
 
 [[package]]
 name = "otoro-mcp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "otoro-core",
  "serde_json",
@@ -2706,7 +2706,7 @@ dependencies = [
 
 [[package]]
 name = "otoro-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
  "futures-util",

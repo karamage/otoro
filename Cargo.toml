@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/otoro-core", "crates/otoro-server", "crates/otoro-mcp", "crates/otoro"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 
