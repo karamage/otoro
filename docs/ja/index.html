@@ -61,7 +61,7 @@
         "programmingLanguage": "TypeScript",
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://karamage.github.io/otoro/ja/",
-        "downloadUrl": "https://github.com/karamage/otoro",
+        "downloadUrl": "https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg",
         "codeRepository": "https://github.com/karamage/otoro",
         "image": "https://karamage.github.io/otoro/images/og-ja.png",
         "screenshot": [
@@ -161,6 +161,7 @@
       </nav>
       <div class="nav-actions">
         <a class="lang-switch" href="../" hreflang="en" lang="en">English</a>
+        <a class="btn sm" href="#download">ダウンロード</a>
         <a class="btn sm primary" href="https://github.com/karamage/otoro">GitHub</a>
       </div>
     </div>
@@ -179,7 +180,8 @@
           チームが承認した定義は、何度再解析しても失われません。
         </p>
         <div class="hero-cta">
-          <a class="btn primary" href="#quick-start">5サービスのデモを試す</a>
+          <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg">macOS版をダウンロード</a>
+          <a class="btn" href="#quick-start">5サービスのデモを試す</a>
           <a class="btn" href="https://github.com/karamage/otoro">GitHubを見る</a>
           <a class="btn" href="#mcp">MCPでエージェント連携</a>
         </div>
@@ -605,6 +607,41 @@
       </div>
     </section>
 
+    <section id="download">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <p class="section-kicker">ダウンロード</p>
+            <h2>macOS版 大トロ</h2>
+            <p style="color:var(--shari-2); margin:0 0 18px;">
+              メニューバー、ワークスペース切替、フォルダ選択ダイアログを備えたネイティブのデスクトップアプリです。
+              Node.jsのランタイムを同梱しているので、別途必要なのは<code>git</code>（Xcode Command Line Toolsに含まれます）だけです。
+            </p>
+            <p style="color:var(--mute); font-size:14px; margin:0 0 22px;">
+              バージョン0.1.0 &middot; Apple Silicon（arm64） &middot; macOS 12以降 &middot; 68 MB
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn primary" href="https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg">.dmgをダウンロード</a>
+              <a class="btn" href="https://github.com/karamage/otoro/releases/tag/v0.1.0">リリースノート</a>
+            </div>
+          </div>
+          <div>
+            <div class="code-wrap" style="margin:0">
+              <div class="code-head">
+                <span>初回起動時（まだ公証を受けていません）</span>
+                <button class="copy-btn" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/Otoro.app">コピー</button>
+              </div>
+              <pre><code># 1. .dmgを開き、Otoro.appを「アプリケーション」へドラッグ
+# 2. 起動がブロックされたら
+#    システム設定 &rarr; プライバシーとセキュリティ &rarr;「このまま開く」
+#    または隔離属性を外す:
+xattr -dr com.apple.quarantine /Applications/Otoro.app</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="quick-start">
       <div class="container">
         <div class="cta-band">
@@ -668,6 +705,7 @@ otoro</code></pre>
       </div>
       <div class="footer-links">
         <a href="https://github.com/karamage/otoro">GitHub</a>
+        <a href="https://github.com/karamage/otoro/releases">リリース</a>
         <a href="https://github.com/karamage/otoro/blob/main/README.ja.md">README (日本語)</a>
         <a href="https://github.com/karamage/otoro/blob/main/README.md">README (EN)</a>
         <a href="https://github.com/karamage/otoro/blob/main/CONTRIBUTING.md">Contributing</a>

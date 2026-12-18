@@ -70,6 +70,10 @@ Requires **Node.js 22.13 or later** and `git` on your `PATH`. Zero native depend
 
 ### macOS desktop app (Rust)
 
+**[Download Otoro 0.1.0 for macOS (Apple Silicon, .dmg)](https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg)** · [All releases](https://github.com/karamage/otoro/releases)
+
+The .dmg bundles the Node.js runtime, so only `git` is required. The app is ad-hoc signed and not yet notarized: if macOS blocks the first launch, allow it in *System Settings → Privacy & Security → Open Anyway*, or run `xattr -dr com.apple.quarantine /Applications/Otoro.app`.
+
 Otoro also ships a lightweight native macOS desktop shell built with Rust (`tao` + `wry` WKWebView, ~1.2 MB native binary) in [`desktop/`](desktop/). It starts the local Otoro backend on an ephemeral localhost port and adds a native menu bar, workspace switcher, folder picker dialogs for adding/relocating repositories, and native Save dialogs for JSON export and SQLite backups.
 
 ```sh
