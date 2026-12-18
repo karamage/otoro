@@ -178,7 +178,7 @@ export class Workspace {
     this.changed("workspace");
   }
 
-  // ─── Repositories (SPEC §2.2) ───────────────────────────────────────────
+  // ─── Repositories ───────────────────────────────────────────
 
   listRepos(opts: { includeRemoved?: boolean } = {}): Repo[] {
     const rows = this.store.all<Row>(`${REPO_SELECT} ${opts.includeRemoved ? "" : "WHERE r.removed_at IS NULL"} ORDER BY r.name, r.id`);
@@ -380,7 +380,7 @@ export class Workspace {
     this.changed("services");
   }
 
-  // ─── Analysis (SPEC §4, §5.3) ───────────────────────────────────────────
+  // ─── Analysis ───────────────────────────────────────────
 
   analyze(repoIds?: string[], opts: { full?: boolean; signal?: AbortSignal; onProgress?: (p: AnalysisProgress) => void } = {}): Promise<AnalysisResult[]> {
     const run = async () => {
@@ -653,7 +653,7 @@ export class Workspace {
     return { endpoints: eps, references: refs.filter((r) => !r.kind.startsWith("http") && !r.kind.startsWith("event")) };
   }
 
-  /** Source at the recorded commit (SPEC §5.3-5): never substitute the current file. */
+  /** Source at the recorded commit: never substitute the current file. */
   async readSource(repoId: string, commit: string, path: string): Promise<{ ok: true; content: string } | { ok: false; reason: string }> {
     const repo = this.getRepo(repoId);
     if (!existsSync(repo.path)) return { ok: false, reason: "repository-unreachable" };
@@ -753,7 +753,7 @@ export class Workspace {
     return null;
   }
 
-  // ─── Ontology: editing & review (SPEC §2.1 review screen, §5.2) ─────────
+  // ─── Ontology: editing & review ─────────
 
   createConcept(input: { kind: CandidateKind; name: string; definition?: string; aliases?: string[]; contextId?: string | null; status?: "candidate" | "accepted"; reason?: string }): Concept {
     const id = uuid();
@@ -1040,7 +1040,7 @@ export class Workspace {
   }
 
   /**
-   * Resolve "要再確認" on an owner (SPEC §5.2 conflict handling):
+   * Resolve "要再確認" on an owner:
    *  - adopt: take the analyzer's new reading (evidence moves to the new code, draft definition updated)
    *  - keep:  keep the human definition, and confirm it against the new code
    *  - detach: drop the stale evidence from this owner
@@ -1089,7 +1089,7 @@ export class Workspace {
     return id;
   }
 
-  // ─── Backup / restore (SPEC §5.4) ───────────────────────────────────────
+  // ─── Backup / restore ───────────────────────────────────────
 
   backup(file: string) {
     const abs = resolve(file);

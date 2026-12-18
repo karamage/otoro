@@ -1,5 +1,5 @@
 /**
- * Per-file extraction (SPEC §4.1). A pure function of (file extension, content, options):
+ * Per-file extraction. A pure function of (file extension, content, options):
  * the result is cached by blob SHA, which is what makes incremental and full analysis
  * produce identical facts (AC-12).
  */

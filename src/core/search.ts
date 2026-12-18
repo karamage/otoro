@@ -1,5 +1,5 @@
 /**
- * Cross-cutting search (SPEC §2.1): Japanese name, English name, alias, symbol, path,
+ * Cross-cutting search: Japanese name, English name, alias, symbol, path,
  * HTTP path and topic. The index is in memory and rebuilt when data changes, so a query
  * is a linear scan over folded strings (well under the 300 ms p95 target at 100k LOC).
  */

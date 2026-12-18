@@ -1,5 +1,5 @@
 /**
- * Local SQLite store (SPEC §5.1). One database per workspace; nodes and directed relations
+ * Local SQLite store. One database per workspace; nodes and directed relations
  * live in tables indexed by endpoints, type and contract key. Everything derived from code
  * (symbols, calls, endpoints, guards) can be rebuilt; the ontology and decisions cannot.
  */
@@ -338,7 +338,7 @@ export class Store {
     this.run("INSERT INTO meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
   }
 
-  /** Consistent online backup (SPEC §5.4). */
+  /** Consistent online backup. */
   backupTo(file: string) {
     this.db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
   }

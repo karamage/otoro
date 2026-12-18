@@ -1,5 +1,5 @@
 /**
- * Read-only Git access (SPEC §2.2): everything is read from Git objects at a pinned
+ * Read-only Git access: everything is read from Git objects at a pinned
  * commit. Otoro never checks out, pulls, writes to the work tree or runs hooks.
  */
 import { execFile, spawn } from "node:child_process";

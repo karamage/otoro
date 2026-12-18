@@ -1,5 +1,5 @@
 /**
- * Impact analysis (SPEC §4.3).
+ * Impact analysis.
  *
  * From the implementations of a starting concept, follow
  *   - code calls and HTTP towards the callers,

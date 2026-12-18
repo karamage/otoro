@@ -1,5 +1,5 @@
 /**
- * The Otoro ontology schema (SPEC §3) and the shared record types.
+ * The Otoro ontology schema and the shared record types.
  * This file has no runtime dependencies so the web UI can import its types.
  */
 
@@ -10,7 +10,7 @@ export const EXPORT_FORMAT = "otoro.ontology/v1";
 
 export const CONCEPT_KINDS = ["Context", "Entity", "ValueObject", "UseCase", "BusinessRule", "DomainEvent"] as const;
 export type ConceptKind = (typeof CONCEPT_KINDS)[number];
-/** Candidates may not have a decided kind yet (SPEC §4.1: "種類未定"). */
+/** Candidates may not have a decided kind yet. */
 export type CandidateKind = ConceptKind | "Unclassified";
 
 export const BUSINESS_KINDS: ConceptKind[] = ["Entity", "ValueObject", "UseCase", "BusinessRule", "DomainEvent"];
@@ -77,7 +77,7 @@ export const ONTOLOGY_RELATION_TYPES = (Object.keys(RELATION_RULES) as RelationT
   (t) => !RELATION_RULES[t].derived,
 );
 
-// ─── Status vocabulary (SPEC §5.2: origin, decision and freshness are independent) ──
+// ─── Status vocabulary: origin, decision and freshness are independent ──
 
 export type Origin = "extracted" | "inferred" | "manual";
 export type Decision = "candidate" | "accepted" | "rejected";

@@ -1,5 +1,5 @@
 /**
- * Reconciliation (SPEC §5.2): merge freshly generated proposals and contract matches into
+ * Reconciliation: merge freshly generated proposals and contract matches into
  * the ontology without ever overwriting a human decision.
  *
  *  - new inference            → stored as a candidate with mandatory evidence

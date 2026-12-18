@@ -196,8 +196,8 @@ otoro mcp                          MCP server on stdio
 
 ## Status and roadmap
 
-Otoro is young. The core loop (extract, review, remember, trace) works end to end and is covered by acceptance tests
-that follow the [product specification](SPEC.md). Next:
+Otoro is young. The core loop (extract, review, remember, trace) works end to end and is covered by acceptance tests.
+Next:
 
 - More languages: Python, Go, Java / Kotlin
 - Contract sources beyond code: OpenAPI, AsyncAPI, Kafka and gRPC definitions

@@ -1,5 +1,5 @@
 /**
- * SPEC §6 acceptance criteria AC-01 … AC-12, run against real Git repositories built from
+ * Acceptance criteria AC-01 … AC-12, run against real Git repositories built from
  * the three files in docs/graphify.md §4.
  */
 import { describe, expect, it } from "vitest";

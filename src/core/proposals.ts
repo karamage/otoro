@@ -1,5 +1,5 @@
 /**
- * Candidate generation (SPEC §4.1). Proposals are a deterministic function of the published
+ * Candidate generation. Proposals are a deterministic function of the published
  * code facts of every registered repository: no external AI, every proposal carries the
  * code location it came from, and the same input always yields the same keys.
  */

@@ -1,5 +1,5 @@
 /**
- * File selection (SPEC §5.4): only supported files inside the target directories are read.
+ * File selection: only supported files inside the target directories are read.
  * Secrets, environment files, generated output, dependencies and symlinks are excluded by
  * default, and every exclusion keeps its reason so a person can check it.
  */

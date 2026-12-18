@@ -1,6 +1,6 @@
 # Graphify 調査メモ
 
-[大トロ 仕様書に戻る](../SPEC.md) ｜ 調査日 2026-12-17
+[README に戻る](../README.ja.md) ｜ 調査日 2026-12-17
 
 対象は [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify/tree/08d047a1e1e3f6fb7369e866bc8e335aeb48feb3) の公開コード。ブランチ `v8`、コミット `08d047a1e1e3f6fb7369e866bc8e335aeb48feb3`、[パッケージ版 0.9.130](https://github.com/Graphify-Labs/graphify/blob/08d047a1e1e3f6fb7369e866bc8e335aeb48feb3/pyproject.toml#L1-L8) を参照した。ホスト版の機能や性能は評価範囲外。
 

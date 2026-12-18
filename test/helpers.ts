@@ -49,7 +49,7 @@ export function symbolId(ws: Workspace, repoId: string, qualifiedName: string) {
 }
 
 /**
- * Review the spec scenario the way a person would (SPEC §1 step 3):
+ * Review the spec scenario the way a person would:
  * name the contexts, accept rule / use cases with Japanese names and aliases, accept
  * implementations and both connections.
  */

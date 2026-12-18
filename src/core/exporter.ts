@@ -1,5 +1,5 @@
 /**
- * Schema-versioned JSON export (SPEC §5.4): concepts, relations, connections, decisions and
+ * Schema-versioned JSON export: concepts, relations, connections, decisions and
  * evidence locations. Source text, credentials and absolute local paths are never included.
  */
 import type { Workspace } from "./workspace.ts";

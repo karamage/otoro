@@ -1,5 +1,5 @@
 /**
- * Cross-repository contract matching (SPEC §4.2). A pure, order-independent function of all
+ * Cross-repository contract matching. A pure, order-independent function of all
  * registered endpoints and service settings, so the result never depends on the order in
  * which repositories were registered or analyzed (AC-01, AC-02, AC-12).
  */

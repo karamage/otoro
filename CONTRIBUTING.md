@@ -26,7 +26,7 @@ Node.js 22.13 or later and `git` are required.
 | `src/core/workspace.ts` | The facade used by the server, CLI and MCP server. |
 | `src/server/http.ts` | Local HTTP API and server-sent events. |
 | `web/src` | React UI (React Flow + ELK for graphs). |
-| `test/acceptance.test.ts` | Acceptance criteria from [SPEC.md](SPEC.md). Keep these green. |
+| `test/acceptance.test.ts` | End-to-end acceptance criteria (AC-01 to AC-12). Keep these green. |
 
 ## Adding an extraction pattern
 

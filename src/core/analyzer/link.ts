@@ -1,7 +1,7 @@
 /**
  * Repository-level linking: turns per-file facts into symbols with stable IDs, a static
  * call graph, contract endpoints (HTTP / events) and guard clauses. Identity never uses
- * line numbers (SPEC §5.1), so moving code keeps every ID.
+ * line numbers, so moving code keeps every ID.
  */
 import type { Endpoint, EndpointKind, Occurrence, Service, SymbolFact } from "../model.ts";
 import { hash, sortBy } from "../util.ts";
