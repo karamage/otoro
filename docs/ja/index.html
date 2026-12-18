@@ -628,14 +628,15 @@
           <div>
             <div class="code-wrap" style="margin:0">
               <div class="code-head">
-                <span>初回起動時（まだ公証を受けていません）</span>
-                <button class="copy-btn" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/Otoro.app">コピー</button>
+                <span>インストール</span>
+                <button class="copy-btn" type="button" data-copy="shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg">コピー</button>
               </div>
               <pre><code># 1. .dmgを開き、Otoro.appを「アプリケーション」へドラッグ
-# 2. 起動がブロックされたら
-#    システム設定 &rarr; プライバシーとセキュリティ &rarr;「このまま開く」
-#    または隔離属性を外す:
-xattr -dr com.apple.quarantine /Applications/Otoro.app</code></pre>
+# 2. Otoroを起動（Developer ID署名・Apple公証済み）
+
+# 任意: ダウンロードしたファイルを検証
+shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg
+# 9cbeb3f9503ed7116a070d9d375bd05362b82845dcdcc51f8374a235d56b150d</code></pre>
             </div>
           </div>
         </div>

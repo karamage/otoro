@@ -64,7 +64,7 @@ otoro                                       # http://127.0.0.1:4649 が開きま
 
 **[macOS版 大トロ 0.1.0 をダウンロード（Apple Silicon、.dmg）](https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg)** · [リリース一覧](https://github.com/karamage/otoro/releases)
 
-.dmg には Node.js ランタイムを同梱しているため、別途必要なのは `git` だけです。アプリはアドホック署名のみで、まだ公証を受けていません。初回起動がブロックされた場合は「システム設定 → プライバシーとセキュリティ → このまま開く」で許可するか、`xattr -dr com.apple.quarantine /Applications/Otoro.app` を実行してください。
+.dmg は Developer ID で署名し、Apple の公証を受けています。Node.js ランタイムを同梱しているため、別途必要なのは `git` だけです。
 
 [`desktop/`](desktop/) に Rust（`tao` + `wry` WKWebView、ネイティブバイナリ約 1.2 MB）製の軽量な macOS デスクトップシェルを備えています。起動時に空きポートでローカルの `otoro` サーバーを立ち上げ、ネイティブメニューバー、ワークスペース切替・ランチャー画面、リポジトリ追加／場所変更時のフォルダ選択ダイアログ、JSON 書き出し・SQLite バックアップの保存ダイアログを提供します。
 
@@ -78,6 +78,11 @@ npm run package:macos:dmg
 
 # Node ランタイムを .app 内に同梱して単体起動させる場合
 node scripts/package-macos.mjs --bundle-node --dmg
+
+# 配布用ビルド: Developer ID 署名 + 公証
+OTORO_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+OTORO_NOTARY_PROFILE=<notarytool のキーチェーンプロファイル> \
+  node scripts/package-macos.mjs --bundle-node --dmg
 ```
 
 ## できること

@@ -633,14 +633,15 @@
           <div>
             <div class="code-wrap" style="margin:0">
               <div class="code-head">
-                <span>First launch: the app is not notarized yet</span>
-                <button class="copy-btn" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/Otoro.app">Copy</button>
+                <span>Install</span>
+                <button class="copy-btn" type="button" data-copy="shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg">Copy</button>
               </div>
               <pre><code># 1. Open the .dmg and drag Otoro.app to Applications
-# 2. If macOS blocks it, allow it in
-#    System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway
-#    or remove the quarantine flag:
-xattr -dr com.apple.quarantine /Applications/Otoro.app</code></pre>
+# 2. Launch Otoro (signed with Developer ID, notarized by Apple)
+
+# Optional: verify the download
+shasum -a 256 ~/Downloads/Otoro-0.1.0-arm64.dmg
+# 9cbeb3f9503ed7116a070d9d375bd05362b82845dcdcc51f8374a235d56b150d</code></pre>
             </div>
           </div>
         </div>

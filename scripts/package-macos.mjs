@@ -5,6 +5,13 @@
  * Usage:
  *   node scripts/package-macos.mjs [--dmg] [--bundle-node] [--skip-web] [--offline]
  *
+ * Distribution signing (optional, via environment):
+ *   OTORO_SIGN_IDENTITY   codesign identity, e.g. "Developer ID Application: Name (TEAMID)".
+ *                         Signs with the hardened runtime and a secure timestamp.
+ *                         Without it the bundle is ad-hoc signed (local use only).
+ *   OTORO_NOTARY_PROFILE  notarytool keychain profile (xcrun notarytool store-credentials).
+ *                         With --dmg, submits the .dmg for notarization and staples the ticket.
+ *
  * Output:
  *   dist-desktop/Otoro.app
  *   dist-desktop/Otoro-<version>-<arch>.dmg   (with --dmg)
@@ -27,6 +34,12 @@ const bundleNode = args.has("--bundle-node") || process.env.OTORO_BUNDLE_NODE ==
 const skipWeb = args.has("--skip-web");
 const skipCargo = args.has("--skip-cargo");
 const offline = args.has("--offline");
+const signIdentity = process.env.OTORO_SIGN_IDENTITY || "";
+const notaryProfile = process.env.OTORO_NOTARY_PROFILE || "";
+if (notaryProfile && !signIdentity) {
+  console.error("OTORO_NOTARY_PROFILE requires OTORO_SIGN_IDENTITY (notarization needs a Developer ID signature).");
+  process.exit(1);
+}
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const version = pkg.version;
@@ -213,8 +226,21 @@ if (bundleNode) {
   console.log(`Bundled Node runtime (${process.version}) from ${process.execPath}`);
 }
 
-// 4. Ad-hoc sign so macOS executes the bundle cleanly locally
-run("codesign", ["--force", "--deep", "--sign", "-", appBundle]);
+// 4. Code sign. Inside-out: nested executables first, then the bundle itself.
+if (signIdentity) {
+  const distSign = ["--force", "--options", "runtime", "--timestamp", "--sign", signIdentity];
+  const bundledNode = join(resourcesDir, "bin", "node");
+  if (existsSync(bundledNode)) {
+    const nodeEntitlements = join(root, "desktop", "macos", "node.entitlements");
+    run("codesign", [...distSign, "--entitlements", nodeEntitlements, bundledNode]);
+  }
+  run("codesign", [...distSign, join(macosDir, "otoro-desktop")]);
+  run("codesign", [...distSign, appBundle]);
+  run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appBundle]);
+} else {
+  // Ad-hoc sign so macOS executes the bundle cleanly locally
+  run("codesign", ["--force", "--deep", "--sign", "-", appBundle]);
+}
 
 // 5. Optional DMG creation
 let dmgPath = null;
@@ -228,6 +254,16 @@ if (makeDmg) {
   execFileSync("ln", ["-s", "/Applications", join(stage, "Applications")]);
   run("hdiutil", ["create", "-volname", "Otoro", "-srcfolder", stage, "-ov", "-format", "UDZO", dmgPath]);
   rmSync(stage, { recursive: true, force: true });
+
+  if (signIdentity) {
+    run("codesign", ["--force", "--timestamp", "--sign", signIdentity, dmgPath]);
+  }
+  if (notaryProfile) {
+    run("xcrun", ["notarytool", "submit", dmgPath, "--keychain-profile", notaryProfile, "--wait"]);
+    run("xcrun", ["stapler", "staple", dmgPath]);
+    run("xcrun", ["stapler", "validate", dmgPath]);
+    run("spctl", ["--assess", "--type", "open", "--context", "context:primary-signature", "--verbose=2", dmgPath]);
+  }
 }
 
 const appSize = capture("du", ["-sh", appBundle]).split(/\s+/)[0];

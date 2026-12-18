@@ -72,7 +72,7 @@ Requires **Node.js 22.13 or later** and `git` on your `PATH`. Zero native depend
 
 **[Download Otoro 0.1.0 for macOS (Apple Silicon, .dmg)](https://github.com/karamage/otoro/releases/download/v0.1.0/Otoro-0.1.0-arm64.dmg)** · [All releases](https://github.com/karamage/otoro/releases)
 
-The .dmg bundles the Node.js runtime, so only `git` is required. The app is ad-hoc signed and not yet notarized: if macOS blocks the first launch, allow it in *System Settings → Privacy & Security → Open Anyway*, or run `xattr -dr com.apple.quarantine /Applications/Otoro.app`.
+The .dmg is signed with a Developer ID certificate and notarized by Apple. It bundles the Node.js runtime, so only `git` is required.
 
 Otoro also ships a lightweight native macOS desktop shell built with Rust (`tao` + `wry` WKWebView, ~1.2 MB native binary) in [`desktop/`](desktop/). It starts the local Otoro backend on an ephemeral localhost port and adds a native menu bar, workspace switcher, folder picker dialogs for adding/relocating repositories, and native Save dialogs for JSON export and SQLite backups.
 
@@ -86,6 +86,11 @@ npm run package:macos:dmg
 
 # Optional: embed the local Node binary inside Otoro.app for standalone distribution
 node scripts/package-macos.mjs --bundle-node --dmg
+
+# Release build: Developer ID signing + notarization
+OTORO_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+OTORO_NOTARY_PROFILE=<notarytool-keychain-profile> \
+  node scripts/package-macos.mjs --bundle-node --dmg
 ```
 
 ## What you get
