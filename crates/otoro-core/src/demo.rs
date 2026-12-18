@@ -211,3 +211,8 @@ pub fn spec_settings(name: &str) -> (Vec<String>, Option<String>) {
         _ => (vec![], None),
     }
 }
+
+/// The `index.ts` content of a spec-sample repository.
+pub fn spec_file(name: &str) -> &'static str {
+    SPEC_FILES.iter().find(|(n, _)| *n == name).map(|(_, t)| *t).unwrap_or("")
+}
